@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title='Guides/Migrating from 2.x to 3.x' />
+
+# Migrating from 2.x to 3.x
+
+3.x asks for suggested questions through `POST /v1/agent_insights/qna/zero_state` and for answers through `POST /v1/agent_insights/qna`.
+
+## 1. Upgrade the JavaScript client
+
+```bash
+npm install @constructor-io/constructorio-client-javascript@^2.96.0
+```
+
+3.x needs version 2.96.0 or later. This also applies when you pass your own `cioClient` or `cioClientOptions`.
+
+## 2. Check your request parameters
+
+No props were added or removed.
+
+- `answerParameters.preFilterExpression` still works. It is now sent inside `qs` as `pre_filter_expression`.
+- `suggestedQuestionsParameters.preFilterExpression` is no longer sent. It never changed the suggested questions.
+- The suggested questions request no longer sends `threadId`. Answers still do, so a conversation keeps its thread.
+
+## 3. Answers
+
+- An answer sent in several parts now shows every part. 2.x showed only the last one.
+- An answer cut short shows the text that arrived. If no text arrived, the error message shows. The answer data has a new `status` field: `'complete'` or `'partial'`.
+- A request the API rejects as invalid now fails with status 400, not 422.
+
+## What stays the same
+
+- Tracking events and callbacks are unchanged. `qnaResultId` is the same id as before. See [Callbacks & Tracking](?path=/docs/guides-callbacks-tracking--docs).
+- Saved conversations still restore. See [Conversations](?path=/docs/guides-conversations--docs).
+
+Still on 2.x? The 2.x docs are at https://github.com/Constructor-io/constructorio-ui-pia/tree/v2.23.0/src/stories
