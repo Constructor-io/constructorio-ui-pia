@@ -412,7 +412,7 @@ describe('Testing Hook: useSuggestedQuestions', () => {
 
   it('turns an API rejection into an AgentRequestError with its status', async () => {
     mockClient.agent.getQnaZeroStateInsights.mockRejectedValueOnce(
-      Object.assign(new Error(), { status: 500 }),
+      Object.assign(new Error(), { status: 500, trace_id: 'trace-500' }),
     );
 
     const { result } = renderHook(() =>
@@ -426,6 +426,7 @@ describe('Testing Hook: useSuggestedQuestions', () => {
 
     expect(result.current.error).toBeInstanceOf(AgentRequestError);
     expect((result.current.error as AgentRequestError).status).toBe(500);
+    expect((result.current.error as AgentRequestError).traceId).toBe('trace-500');
   });
 
   it('returns no questions when the reply has no options', async () => {

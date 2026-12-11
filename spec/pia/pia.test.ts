@@ -117,6 +117,6 @@ describe('Agent Insights requests', () => {
 
     expect(result.current.data).toBeNull();
     expect(result.current.error).toBeInstanceOf(AgentRequestError);
-    expect(result.current.error).toMatchObject({ status: 400 });
+    expect(result.current.error).toMatchObject({ status: 400, traceId: 'trace-1' });
   });
 });

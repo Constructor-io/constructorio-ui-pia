@@ -9,16 +9,22 @@
 export class AgentRequestError extends Error {
   readonly status: number;
 
-  constructor(status: number) {
+  /** The API's id for the failed request. Send it to Constructor support when reporting it. */
+  readonly traceId?: string;
+
+  constructor(status: number, traceId?: string) {
     super(`Request failed with status ${status}`);
     this.name = 'AgentRequestError';
     this.status = status;
+    if (traceId) this.traceId = traceId;
   }
 }
 
 /** The JS client rejects a non-2xx reply with a plain Error carrying `status`: give it this class. */
 export function toRequestError(err: unknown, fallbackMessage: string): Error {
-  const status = (err as { status?: unknown } | null)?.status;
-  if (typeof status === 'number') return new AgentRequestError(status);
+  const { status, trace_id: traceId } = (err ?? {}) as { status?: unknown; trace_id?: unknown };
+  if (typeof status === 'number') {
+    return new AgentRequestError(status, typeof traceId === 'string' ? traceId : undefined);
+  }
   return err instanceof Error ? err : new Error(fallbackMessage);
 }

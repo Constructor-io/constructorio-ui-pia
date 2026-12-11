@@ -26,7 +26,7 @@ No props were added or removed. The unused `QuestionResponse` type was removed.
 
 - An answer sent in several parts now shows every part. 2.x showed only the last one.
 - An answer cut short shows the text that arrived. If no text arrived, the error message shows. The answer data has a new `status` field: `'complete'` or `'partial'`.
-- A request the API rejects now fails with an `AgentRequestError` that has the HTTP `status`. An invalid request is 400, not 422. See [Customization](?path=/docs/guides-customization--docs#errors).
+- A request the API rejects now fails with an `AgentRequestError` that has the HTTP `status` and, when the API sent one, a `traceId`. An invalid request is 400, not 422. See [Customization](?path=/docs/guides-customization--docs#errors).
 
 ## What stays the same
 

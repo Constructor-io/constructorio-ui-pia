@@ -266,6 +266,8 @@ Send a picked suggestion through `handleQuestionClick`, so it is tracked as a qu
 
 When a request fails, the `error` render prop is an `AgentRequestError`: an `Error` with an HTTP `status`, `name` `'AgentRequestError'` and message `'Request failed with status <status>'`. A network failure, or an answer that stopped before any text arrived, is a plain `Error` with no `status`, so check with `instanceof` first. The default error message shows the `'Unexpected error'` translation for it, never the status text.
 
+When reporting a failed request to Constructor support, send its `traceId`.
+
 ```jsx
 import { AgentRequestError } from '@constructor-io/constructorio-ui-pia';
 
