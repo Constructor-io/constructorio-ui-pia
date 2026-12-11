@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Nullable } from '@constructor-io/constructorio-client-javascript';
-import { AnswerRequestParameters, Formatters, Item, GetAnswerResultsResponse } from '../types';
+import {
+  AnswerItemResults,
+  AnswerRequestParameters,
+  Formatters,
+  Item,
+  GetAnswerResultsResponse,
+} from '../types';
 import { extractAndTransformItems } from '../utils/transformers';
+import type { AgentInsightsResponse } from '@constructor-io/constructorio-client-javascript/lib/types';
 import type { CioClient } from './usePiaClient';
 import { withLibraryRequests } from '../utils/libraryTag';
+import { toRequestError } from '../errors';
 
 export interface UseAnswerResultsProps {
   itemId: string;
@@ -22,6 +30,18 @@ export interface UseAnswerResultsReturn {
   getAnswer: (question: string) => void;
   /** Forgets the answer, and drops any response still in flight, when the conversation is replaced. */
   clear: () => void;
+}
+
+// The qna API reply in the shape the rest of the widget, saved history and overrides already read.
+function toAnswerResults(response: AgentInsightsResponse): GetAnswerResultsResponse {
+  return {
+    qna_result_id: response.result_id,
+    value: response.message ?? '',
+    item_results: response.item_results?.[0] as AnswerItemResults | undefined,
+    follow_up_questions: response.follow_up_refinement?.options?.map((value) => ({ value })),
+    thread_id: response.thread_id,
+    status: response.status,
+  };
 }
 
 export default function useAnswerResults({
@@ -64,16 +84,29 @@ export default function useAnswerResults({
       setError(null);
       setAnswerResults(null);
 
-      withLibraryRequests(client.agent.pia)
-        .getAnswerResults(itemId, question, { threadId, variationId, ...parameters })
+      const { preFilterExpression, guard, fmtOptions } = parameters ?? {};
+      withLibraryRequests(client.agent)
+        .getQnaInsights({
+          // Sent unchanged: pre-generated answers match on the exact text.
+          shopperInput: question,
+          pageContext: { pageType: 'pdp', itemId, variationId },
+          threadId,
+          guard,
+          fmtOptions,
+          qsParam: preFilterExpression && { pre_filter_expression: preFilterExpression },
+          stream: false,
+        })
         .then((response) => {
           if (!isCurrent()) return;
-          setAnswerResults(response as GetAnswerResultsResponse);
+          // An answer that failed before any text arrived. No message, so the error block
+          // shows its translated fallback.
+          if (response.status === 'partial' && !response.message) throw new Error();
+          setAnswerResults(toAnswerResults(response));
           setError(null);
         })
         .catch((err) => {
           if (!isCurrent()) return;
-          setError(err instanceof Error ? err : new Error('Error fetching answer'));
+          setError(toRequestError(err, 'Error fetching answer'));
           setAnswerResults(null);
         })
         .finally(() => {

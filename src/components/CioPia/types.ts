@@ -144,7 +144,6 @@ export interface CioPiaProps
    *
    * Suggested-questions endpoint:
    * - `num_results` / `numResults` → numResults
-   * - `pre_filter_expression` / `preFilterExpression` → preFilterExpression (JSON-parsed if string)
    *
    * Answer endpoint:
    * - `guard` → guard

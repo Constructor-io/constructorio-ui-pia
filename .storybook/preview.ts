@@ -41,6 +41,7 @@ const preview: Preview = {
             'AB Testing',
             'Checkout',
             'FAQ',
+            'Migrating from 2.x to 3.x',
           ],
           'Components & Utilities',
           ['CioPia', 'Utilities'],

@@ -46,7 +46,10 @@ describe('Testing Hook: useRecsPod', () => {
   });
 
   it('does not crash when getRecs is not available on the client', async () => {
-    const clientWithoutRecs = { agent: { pia: mockClient.agent.pia }, tracker: mockClient.tracker };
+    const clientWithoutRecs = {
+      agent: { getQnaInsights: mockClient.agent.getQnaInsights },
+      tracker: mockClient.tracker,
+    };
 
     const { result } = renderHook(() =>
       useRecsPod({ itemId: testItemId, cioClient: clientWithoutRecs }),

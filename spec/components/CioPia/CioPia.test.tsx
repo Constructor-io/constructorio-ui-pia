@@ -7,6 +7,7 @@ import type { CioPiaProps } from '../../../src/components/CioPia/types';
 import useCioPia from '../../../src/hooks/useCioPia';
 import { DEMO_QUESTION } from '../../../src/constants';
 import { createMockCioClient } from '../../helpers/mockCioClient';
+import { AgentRequestError } from '../../../src/errors';
 import { GetAnswerResultsResponse } from '../../../src/types';
 import { Item } from '../../../src/types';
 
@@ -363,6 +364,15 @@ describe('CioPia Component', () => {
       const { getByTestId } = render(<CioPia {...mockProps} />);
 
       expect(getByTestId('error-block')).toBeInTheDocument();
+    });
+
+    it('shows the translated message, not the status text, for a rejected request', () => {
+      mockUseCioPia({ answerError: new AgentRequestError(400) });
+
+      render(<CioPia {...mockProps} translations={{ 'Unexpected error': 'Error inesperado' }} />);
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Error inesperado');
+      expect(screen.getByRole('alert')).not.toHaveTextContent('status 400');
     });
 
     it('updates current question when a question is submitted', () => {

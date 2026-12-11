@@ -1,5 +1,6 @@
 import { Meta, Canvas, Markdown } from '@storybook/blocks';
 import * as DisplayConfigsStories from '../examples/DisplayConfigs.stories';
+import * as PersistenceStories from '../examples/Persistence.stories';
 
 <Meta title='Guides/Conversations' />
 
@@ -30,6 +31,10 @@ Both apply to `mode: 'conversation'` and `type: 'modal'` only. `mode: 'default'`
 Without your own `cioClient`, `userId` is also set on the client the widget creates. With your own client, set it there too.
 
 Each `itemId` keeps its own conversation and agent thread.
+
+Try it below: pick a guest or a shopper, ask, reload, and watch storage.
+
+<Canvas of={PersistenceStories.Playground} />
 
 <Markdown>
   {`
