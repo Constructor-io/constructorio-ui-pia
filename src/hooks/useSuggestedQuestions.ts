@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Question, SuggestedQuestionsParameters } from '../types';
 import type { CioClient } from './usePiaClient';
 import { withLibraryRequests } from '../utils/libraryTag';
+import { toRequestError } from '../errors';
 
 export interface UseSuggestedQuestionsProps {
   itemId: string;
@@ -57,7 +58,7 @@ export default function useSuggestedQuestions({
         setError(null);
       })
       .catch((err) => {
-        setError(err instanceof Error ? err : new Error('Error fetching questions'));
+        setError(toRequestError(err, 'Error fetching questions'));
       })
       .finally(() => {
         setIsLoading(false);

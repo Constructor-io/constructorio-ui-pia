@@ -393,10 +393,6 @@ export interface Question {
   value: string;
 }
 
-export interface QuestionResponse {
-  questions: Array<Question>;
-}
-
 export interface SuggestedQuestionsParameters {
   /** The most suggested questions to show. Defaults to the number set for the API key. */
   numResults?: number;

@@ -11,6 +11,7 @@ import { extractAndTransformItems } from '../utils/transformers';
 import type { AgentInsightsResponse } from '@constructor-io/constructorio-client-javascript/lib/types';
 import type { CioClient } from './usePiaClient';
 import { withLibraryRequests } from '../utils/libraryTag';
+import { toRequestError } from '../errors';
 
 export interface UseAnswerResultsProps {
   itemId: string;
@@ -105,7 +106,7 @@ export default function useAnswerResults({
         })
         .catch((err) => {
           if (!isCurrent()) return;
-          setError(err instanceof Error ? err : new Error('Error fetching answer'));
+          setError(toRequestError(err, 'Error fetching answer'));
           setAnswerResults(null);
         })
         .finally(() => {

@@ -15,3 +15,10 @@ export class AgentRequestError extends Error {
     this.status = status;
   }
 }
+
+/** The JS client rejects a non-2xx reply with a plain Error carrying `status`: give it this class. */
+export function toRequestError(err: unknown, fallbackMessage: string): Error {
+  const status = (err as { status?: unknown } | null)?.status;
+  if (typeof status === 'number') return new AgentRequestError(status);
+  return err instanceof Error ? err : new Error(fallbackMessage);
+}

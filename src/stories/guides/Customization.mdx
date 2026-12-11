@@ -264,14 +264,14 @@ Send a picked suggestion through `handleQuestionClick`, so it is tracked as a qu
 
 ### Errors
 
-When a request fails, the `error` render prop is an `AgentRequestError`: an `Error` with an HTTP `status`, `name` `'AgentRequestError'` and message `'Request failed with status <status>'`. A network failure is a plain `Error` with no `status`, so check with `instanceof` first.
+When a request fails, the `error` render prop is an `AgentRequestError`: an `Error` with an HTTP `status`, `name` `'AgentRequestError'` and message `'Request failed with status <status>'`. A network failure, or an answer that stopped before any text arrived, is a plain `Error` with no `status`, so check with `instanceof` first. The default error message shows the `'Unexpected error'` translation for it, never the status text.
 
 ```jsx
 import { AgentRequestError } from '@constructor-io/constructorio-ui-pia';
 
 reactNode: ({ error, items }) => {
   if (error instanceof AgentRequestError) {
-    if (error.status === 422) return <p>Try asking something else.</p>;
+    if (error.status === 400) return <p>Try asking something else.</p>;
     if (error.status === 429 || error.status >= 500) return <p>Please try again shortly.</p>;
   }
   return <MyResults items={items} />;

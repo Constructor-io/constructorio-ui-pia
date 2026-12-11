@@ -16,7 +16,7 @@ npm install @constructor-io/constructorio-client-javascript@^2.96.0
 
 ## 2. Check your request parameters
 
-No props were added or removed.
+No props were added or removed. The unused `QuestionResponse` type was removed.
 
 - `answerParameters.preFilterExpression` still works. It is now sent inside `qs` as `pre_filter_expression`.
 - `suggestedQuestionsParameters.preFilterExpression` is no longer sent. It never changed the suggested questions.
@@ -26,7 +26,7 @@ No props were added or removed.
 
 - An answer sent in several parts now shows every part. 2.x showed only the last one.
 - An answer cut short shows the text that arrived. If no text arrived, the error message shows. The answer data has a new `status` field: `'complete'` or `'partial'`.
-- A request the API rejects as invalid now fails with status 400, not 422.
+- A request the API rejects now fails with an `AgentRequestError` that has the HTTP `status`. An invalid request is 400, not 422. See [Customization](?path=/docs/guides-customization--docs#errors).
 
 ## What stays the same
 

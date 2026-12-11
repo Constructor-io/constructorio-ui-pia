@@ -3,6 +3,7 @@ import useSuggestedQuestions from '../../../src/hooks/useSuggestedQuestions';
 import ConstructorIOClient from '@constructor-io/constructorio-client-javascript';
 import type { ConstructorClientOptions } from '@constructor-io/constructorio-client-javascript/lib/types';
 import { createMockCioClient } from '../../helpers/mockCioClient';
+import { AgentRequestError } from '../../../src/errors';
 import { LIBRARY_TAG } from '../../../src/utils/libraryTag';
 import { DEMO_API_KEY } from '../../../src/constants';
 
@@ -407,6 +408,24 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       pageContext: { pageType: 'pdp', itemId: testItemId },
       stream: false,
     });
+  });
+
+  it('turns an API rejection into an AgentRequestError with its status', async () => {
+    mockClient.agent.getQnaZeroStateInsights.mockRejectedValueOnce(
+      Object.assign(new Error(), { status: 500 }),
+    );
+
+    const { result } = renderHook(() =>
+      useSuggestedQuestions({ itemId: testItemId, cioClient: mockClient }),
+    );
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    expect(result.current.error).toBeInstanceOf(AgentRequestError);
+    expect((result.current.error as AgentRequestError).status).toBe(500);
   });
 
   it('returns no questions when the reply has no options', async () => {

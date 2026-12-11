@@ -5,6 +5,7 @@ import useAnswerResults from '../../src/hooks/useAnswerResults';
 import useSuggestedQuestions from '../../src/hooks/useSuggestedQuestions';
 import { DEMO_API_KEY, DEMO_ITEM_ID } from '../../src/constants';
 import { LIBRARY_TAG } from '../../src/utils/libraryTag';
+import { AgentRequestError } from '../../src/errors';
 import { testQnaInsightsApiResponse } from '../localExamples';
 
 // The requests the widget puts on the wire, through the real JS client.
@@ -96,7 +97,7 @@ describe('Agent Insights requests', () => {
     expect(result.current.data).toEqual([{ value: 'Is it waterproof?' }]);
   });
 
-  it('shows the error when the API rejects the request', async () => {
+  it('fails with an AgentRequestError when the API rejects the request', async () => {
     fetch.mockImplementation(async () => ({
       ok: false,
       status: 400,
@@ -115,6 +116,7 @@ describe('Agent Insights requests', () => {
     });
 
     expect(result.current.data).toBeNull();
-    expect(result.current.error).toMatchObject({ status: 400, trace_id: 'trace-1' });
+    expect(result.current.error).toBeInstanceOf(AgentRequestError);
+    expect(result.current.error).toMatchObject({ status: 400 });
   });
 });

@@ -7,6 +7,7 @@ import {
   testTransformedItems,
 } from '../../localExamples';
 import { createMockCioClient } from '../../helpers/mockCioClient';
+import { AgentRequestError } from '../../../src/errors';
 
 describe('Testing Hook: useAnswerResults', () => {
   const mockClient = createMockCioClient();
@@ -201,6 +202,19 @@ describe('Testing Hook: useAnswerResults', () => {
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toBeNull();
     expect(result.current.error).toBeInstanceOf(Error);
+  });
+
+  it('turns an API rejection into an AgentRequestError with its status', async () => {
+    // The JS client rejects a non-2xx reply with a plain Error that carries `status`.
+    mockClient.agent.getQnaInsights.mockRejectedValue(Object.assign(new Error(), { status: 400 }));
+    const { result } = renderHook(() => useAnswerResults(testProps));
+
+    await act(async () => {
+      result.current.getAnswer(testQuestion);
+    });
+
+    expect(result.current.error).toBeInstanceOf(AgentRequestError);
+    expect((result.current.error as AgentRequestError).status).toBe(400);
   });
 
   it('refetch data when getAnswer is called again', async () => {
