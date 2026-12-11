@@ -398,13 +398,18 @@ export interface QuestionResponse {
 }
 
 export interface SuggestedQuestionsParameters {
+  /** The most suggested questions to show. Defaults to the number set for the API key. */
   numResults?: number;
+  /** @deprecated Not sent: it never changed the suggested questions. */
   preFilterExpression?: FilterExpression;
 }
 
 export interface AnswerRequestParameters {
+  /** Limits the products in the answer. Sent as `qs.pre_filter_expression`. */
   preFilterExpression?: FilterExpression;
+  /** Turns the content moderation check on or off. */
   guard?: boolean;
+  /** Options to format parts of the answer. */
   fmtOptions?: Record<string, any>;
 }
 
@@ -434,4 +439,6 @@ export interface GetAnswerResultsResponse {
   item_results?: AnswerItemResults;
   follow_up_questions?: Array<Question>;
   thread_id?: string;
+  /** `partial` when the answer stopped early: `value` holds what arrived before that. */
+  status?: 'complete' | 'partial';
 }

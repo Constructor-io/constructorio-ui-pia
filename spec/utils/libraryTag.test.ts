@@ -127,7 +127,7 @@ describe('withLibraryRequests', () => {
   beforeEach(() => {
     fetch = jest.fn(async () => ({
       ok: true,
-      json: async () => ({ questions: [] }),
+      json: async () => ({ result_id: 'result-id', status: 'complete' }),
     }));
     client = new ConstructorIOClient({
       apiKey: DEMO_API_KEY,
@@ -140,8 +140,10 @@ describe('withLibraryRequests', () => {
 
   const lastQuery = () => new URL(fetch.mock.calls.at(-1)[0] as string).searchParams;
 
+  const pageContext = { pageType: 'pdp' as const, itemId: DEMO_ITEM_ID };
+
   it('sends API requests with the library tag, keeping the host identity', async () => {
-    await withLibraryRequests(client.agent.pia).getSuggestedQuestions(DEMO_ITEM_ID);
+    await withLibraryRequests(client.agent).getQnaZeroStateInsights({ pageContext, stream: false });
 
     const query = lastQuery();
     expect(query.get('c')).toBe(LIBRARY_TAG);
@@ -151,13 +153,23 @@ describe('withLibraryRequests', () => {
   });
 
   it("leaves the host's own requests with the host's tag", async () => {
-    withLibraryRequests(client.agent.pia);
-    await client.agent.pia.getSuggestedQuestions(DEMO_ITEM_ID);
+    withLibraryRequests(client.agent);
+    await client.agent.getQnaZeroStateInsights({ pageContext, stream: false });
 
     expect(lastQuery().get('c')).toBe('ciojs-client-host');
   });
 
+  it('tags answer requests too', async () => {
+    await withLibraryRequests(client.agent).getQnaInsights({
+      shopperInput: 'Is it waterproof?',
+      pageContext,
+      stream: false,
+    });
+
+    expect(lastQuery().get('c')).toBe(LIBRARY_TAG);
+  });
+
   it('returns one wrapper per module', () => {
-    expect(withLibraryRequests(client.agent.pia)).toBe(withLibraryRequests(client.agent.pia));
+    expect(withLibraryRequests(client.agent)).toBe(withLibraryRequests(client.agent));
   });
 });

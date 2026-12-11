@@ -1,22 +1,25 @@
 import { CioClient } from '../../src/hooks/useCioPia';
 
-export type MockPia = {
-  getSuggestedQuestions: jest.MockedFunction<CioClient['agent']['pia']['getSuggestedQuestions']>;
-  getAnswerResults: jest.MockedFunction<CioClient['agent']['pia']['getAnswerResults']>;
+export type MockAgent = {
+  getQnaZeroStateInsights: jest.MockedFunction<CioClient['agent']['getQnaZeroStateInsights']>;
+  getQnaInsights: jest.MockedFunction<CioClient['agent']['getQnaInsights']>;
+  getRecs: jest.Mock;
 };
 
 export type TestMockClient = {
-  agent: { pia: MockPia; getRecs: jest.Mock };
+  agent: MockAgent;
   tracker: Record<string, jest.Mock>;
 };
 
 export function createMockCioClient(): TestMockClient {
   return {
     agent: {
-      pia: {
-        getSuggestedQuestions: jest.fn().mockResolvedValue({ questions: [] }),
-        getAnswerResults: jest.fn().mockResolvedValue({ qna_result_id: 'mock-id', value: '' }),
-      },
+      getQnaZeroStateInsights: jest
+        .fn()
+        .mockResolvedValue({ result_id: 'mock-id', status: 'complete' }),
+      getQnaInsights: jest
+        .fn()
+        .mockResolvedValue({ result_id: 'mock-id', status: 'complete', message: '' }),
       getRecs: jest.fn().mockResolvedValue({ title: '', items: null, refinement: null }),
     },
     tracker: {

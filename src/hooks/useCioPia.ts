@@ -63,7 +63,6 @@ export interface UseCioPiaProps {
    *
    * Suggested-questions endpoint:
    * - `num_results` / `numResults` → numResults
-   * - `pre_filter_expression` / `preFilterExpression` → preFilterExpression (JSON-parsed if string)
    *
    * Answer endpoint:
    * - `guard` → guard
@@ -127,7 +126,6 @@ export default function useCioPia(props: UseCioPiaProps): UseCioPiaReturn {
   const suggestedQuestions = useSuggestedQuestions({
     itemId,
     variationId,
-    threadId,
     cioClient: client,
     parameters: mergedSuggestedParams,
   });

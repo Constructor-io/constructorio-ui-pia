@@ -18,6 +18,17 @@ const newTestQuestions = [
   { value: 'New mock question 2' },
   { value: 'New mock question 3' },
 ];
+const zeroState = (options: string[]) => ({
+  result_id: 'zero-state-result-id',
+  status: 'complete' as const,
+  follow_up_refinement: { options },
+});
+const testZeroState = zeroState(['Mock question 1', 'Mock question 2', 'Mock question 3']);
+const newTestZeroState = zeroState([
+  'New mock question 1',
+  'New mock question 2',
+  'New mock question 3',
+]);
 
 describe('Testing Hook: useSuggestedQuestions', () => {
   const mockClient = createMockCioClient();
@@ -27,9 +38,7 @@ describe('Testing Hook: useSuggestedQuestions', () => {
   });
 
   it('fetches and returns suggested questions', async () => {
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValueOnce({
-      questions: testQuestions,
-    });
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce(testZeroState);
 
     const { result } = renderHook(() =>
       useSuggestedQuestions({
@@ -52,15 +61,15 @@ describe('Testing Hook: useSuggestedQuestions', () => {
     expect(result.current.data).toEqual(testQuestions);
     expect(result.current.data.length).toBe(testQuestions.length);
     expect(result.current.error).toBeNull();
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(testItemId, {
-      threadId: undefined,
-      variationId: undefined,
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledWith({
+      pageContext: { pageType: 'pdp', itemId: testItemId },
+      stream: false,
     });
   });
 
   it('handles errors when fetching questions fails', async () => {
     const mockError = new Error('Mock error');
-    mockClient.agent.pia.getSuggestedQuestions.mockRejectedValueOnce(mockError);
+    mockClient.agent.getQnaZeroStateInsights.mockRejectedValueOnce(mockError);
 
     const { result } = renderHook(() =>
       useSuggestedQuestions({
@@ -79,16 +88,14 @@ describe('Testing Hook: useSuggestedQuestions', () => {
     expect(result.current.data).toEqual([]);
     expect(result.current.error).toBeInstanceOf(Error);
     expect(result.current.error!.message).toBe('Mock error');
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(testItemId, {
-      threadId: undefined,
-      variationId: undefined,
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledWith({
+      pageContext: { pageType: 'pdp', itemId: testItemId },
+      stream: false,
     });
   });
 
   it('refetch questions when getSuggestedQuestions function is called', async () => {
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValueOnce({
-      questions: testQuestions,
-    });
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce(testZeroState);
 
     const { result } = renderHook(() =>
       useSuggestedQuestions({
@@ -103,10 +110,8 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       });
     });
 
-    mockClient.agent.pia.getSuggestedQuestions.mockClear();
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValueOnce({
-      questions: newTestQuestions,
-    });
+    mockClient.agent.getQnaZeroStateInsights.mockClear();
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce(newTestZeroState);
 
     // Call the getSuggestedQuestions function
     await act(async () => {
@@ -121,7 +126,7 @@ describe('Testing Hook: useSuggestedQuestions', () => {
 
     // Check state after refetch
     expect(result.current.data).toEqual(newTestQuestions);
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledTimes(1);
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledTimes(1);
   });
 
   it('does not fetch if no client provided', async () => {
@@ -134,13 +139,13 @@ describe('Testing Hook: useSuggestedQuestions', () => {
 
     expect(result.current.data).toEqual([]);
     expect(result.current.error).toBeNull();
-    expect(mockClient.agent.pia.getSuggestedQuestions).not.toHaveBeenCalled();
+    expect(mockClient.agent.getQnaZeroStateInsights).not.toHaveBeenCalled();
   });
 
   it('refetch when itemId changes', async () => {
-    mockClient.agent.pia.getSuggestedQuestions
-      .mockResolvedValueOnce({ questions: testQuestions })
-      .mockResolvedValueOnce({ questions: newTestQuestions });
+    mockClient.agent.getQnaZeroStateInsights
+      .mockResolvedValueOnce(testZeroState)
+      .mockResolvedValueOnce(newTestZeroState);
 
     const { result, rerender } = renderHook((props) => useSuggestedQuestions(props), {
       initialProps: {
@@ -172,18 +177,18 @@ describe('Testing Hook: useSuggestedQuestions', () => {
     });
 
     expect(result.current.data).toEqual(newTestQuestions);
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(testItemId, {
-      threadId: undefined,
-      variationId: undefined,
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledWith({
+      pageContext: { pageType: 'pdp', itemId: testItemId },
+      stream: false,
     });
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(newTestItemId, {
-      threadId: undefined,
-      variationId: undefined,
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledWith({
+      pageContext: { pageType: 'pdp', itemId: newTestItemId },
+      stream: false,
     });
   });
 
   it('does not refetch when only the client identity changes', async () => {
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValue({ questions: testQuestions });
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValue(testZeroState);
 
     const { rerender } = renderHook((props) => useSuggestedQuestions(props), {
       initialProps: { itemId: testItemId, cioClient: mockClient },
@@ -195,7 +200,7 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       });
     });
 
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledTimes(1);
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledTimes(1);
 
     // A new client object describing the same request: nothing is asked again.
     const rebuiltClient = createMockCioClient();
@@ -207,18 +212,18 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       });
     });
 
-    expect(rebuiltClient.agent.pia.getSuggestedQuestions).not.toHaveBeenCalled();
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledTimes(1);
+    expect(rebuiltClient.agent.getQnaZeroStateInsights).not.toHaveBeenCalled();
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledTimes(1);
   });
 
   it('fetches once a client arrives where there was none', async () => {
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValue({ questions: testQuestions });
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValue(testZeroState);
 
     const { result, rerender } = renderHook((props) => useSuggestedQuestions(props), {
       initialProps: { itemId: testItemId, cioClient: undefined },
     });
 
-    expect(mockClient.agent.pia.getSuggestedQuestions).not.toHaveBeenCalled();
+    expect(mockClient.agent.getQnaZeroStateInsights).not.toHaveBeenCalled();
 
     rerender({ itemId: testItemId, cioClient: mockClient });
 
@@ -228,14 +233,14 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       });
     });
 
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledTimes(1);
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledTimes(1);
     expect(result.current.data).toEqual(testQuestions);
   });
 
   it('uses the latest client once something does change the request', async () => {
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValue({ questions: testQuestions });
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValue(testZeroState);
     const laterClient = createMockCioClient();
-    laterClient.agent.pia.getSuggestedQuestions.mockResolvedValue({ questions: newTestQuestions });
+    laterClient.agent.getQnaZeroStateInsights.mockResolvedValue(newTestZeroState);
 
     const { result, rerender } = renderHook((props) => useSuggestedQuestions(props), {
       initialProps: { itemId: testItemId, cioClient: mockClient },
@@ -255,22 +260,19 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       });
     });
 
-    expect(laterClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(newTestItemId, {
-      threadId: undefined,
-      variationId: undefined,
+    expect(laterClient.agent.getQnaZeroStateInsights).toHaveBeenCalledWith({
+      pageContext: { pageType: 'pdp', itemId: newTestItemId },
+      stream: false,
     });
     expect(result.current.data).toEqual(newTestQuestions);
   });
 
-  it('passes threadId and variationId to getSuggestedQuestions', async () => {
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValueOnce({
-      questions: testQuestions,
-    });
+  it('sends variationId in the page context', async () => {
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce(testZeroState);
 
     const { result } = renderHook(() =>
       useSuggestedQuestions({
         itemId: testItemId,
-        threadId: 'test-thread-id',
         variationId: 'test-variation-id',
         cioClient: mockClient,
       }),
@@ -282,17 +284,15 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       });
     });
 
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(testItemId, {
-      threadId: 'test-thread-id',
-      variationId: 'test-variation-id',
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledWith({
+      pageContext: { pageType: 'pdp', itemId: testItemId, variationId: 'test-variation-id' },
+      stream: false,
     });
     expect(result.current.data).toEqual(testQuestions);
   });
 
-  it('passes parameters to getSuggestedQuestions', async () => {
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValueOnce({
-      questions: testQuestions,
-    });
+  it('sends numResults as numQuestions', async () => {
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce(testZeroState);
     const parameters = { numResults: 2 };
 
     renderHook(() =>
@@ -309,17 +309,17 @@ describe('Testing Hook: useSuggestedQuestions', () => {
       });
     });
 
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(testItemId, {
-      threadId: undefined,
-      variationId: undefined,
-      numResults: 2,
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledWith({
+      pageContext: { pageType: 'pdp', itemId: testItemId },
+      numQuestions: 2,
+      stream: false,
     });
   });
 
   it('fetches again when parameters change', async () => {
-    mockClient.agent.pia.getSuggestedQuestions
-      .mockResolvedValueOnce({ questions: testQuestions })
-      .mockResolvedValueOnce({ questions: newTestQuestions });
+    mockClient.agent.getQnaZeroStateInsights
+      .mockResolvedValueOnce(testZeroState)
+      .mockResolvedValueOnce(newTestZeroState);
     const initialParameters = { numResults: 3 };
     const updatedParameters = { numResults: 1 };
 
@@ -354,18 +354,18 @@ describe('Testing Hook: useSuggestedQuestions', () => {
 
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toEqual(newTestQuestions);
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledTimes(2);
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenLastCalledWith(testItemId, {
-      threadId: undefined,
-      variationId: undefined,
-      numResults: 1,
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledTimes(2);
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenLastCalledWith({
+      pageContext: { pageType: 'pdp', itemId: testItemId },
+      numQuestions: 1,
+      stream: false,
     });
   });
 
   it('fetches again when parameters are removed', async () => {
-    mockClient.agent.pia.getSuggestedQuestions
-      .mockResolvedValueOnce({ questions: testQuestions })
-      .mockResolvedValueOnce({ questions: newTestQuestions });
+    mockClient.agent.getQnaZeroStateInsights
+      .mockResolvedValueOnce(testZeroState)
+      .mockResolvedValueOnce(newTestZeroState);
     const initialParameters = { numResults: 3 };
 
     const { result, rerender } = renderHook(
@@ -402,17 +402,59 @@ describe('Testing Hook: useSuggestedQuestions', () => {
 
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toEqual(newTestQuestions);
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledTimes(2);
-    expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenLastCalledWith(testItemId, {
-      threadId: undefined,
-      variationId: undefined,
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenCalledTimes(2);
+    expect(mockClient.agent.getQnaZeroStateInsights).toHaveBeenLastCalledWith({
+      pageContext: { pageType: 'pdp', itemId: testItemId },
+      stream: false,
+    });
+  });
+
+  it('returns no questions when the reply has no options', async () => {
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce({
+      result_id: 'zero-state-result-id',
+      status: 'complete',
+    });
+
+    const { result } = renderHook(() =>
+      useSuggestedQuestions({ itemId: testItemId, cioClient: mockClient }),
+    );
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    expect(result.current.data).toEqual([]);
+    expect(result.current.error).toBeNull();
+  });
+
+  it('does not send preFilterExpression', async () => {
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce(testZeroState);
+
+    renderHook(() =>
+      useSuggestedQuestions({
+        itemId: testItemId,
+        cioClient: mockClient,
+        parameters: { numResults: 2, preFilterExpression: { name: 'brand', value: 'Nike' } },
+      }),
+    );
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    expect(mockClient.agent.getQnaZeroStateInsights.mock.calls[0][0]).toEqual({
+      pageContext: { pageType: 'pdp', itemId: testItemId },
+      numQuestions: 2,
+      stream: false,
     });
   });
 
   it("sends its requests with the library tag on the host's own client", async () => {
     const fetch = jest.fn(async () => ({
       ok: true,
-      json: async () => ({ questions: testQuestions }),
+      json: async () => testZeroState,
     }));
     const hostClient = new ConstructorIOClient({
       apiKey: DEMO_API_KEY,

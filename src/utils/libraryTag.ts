@@ -93,7 +93,7 @@ const taggedModules = new WeakMap<object, object>();
 
 /**
  * withLibraryTag for an SDK module whose requests read `this.options.version` when sent (e.g.
- * `client.agent.pia`), so this library's API requests carry LIBRARY_TAG like its tracking events,
+ * `client.agent`), so this library's API requests carry LIBRARY_TAG like its tracking events,
  * even on the host's `cioClient`. One wrapper per module, so hooks can call it on every request.
  */
 export function withLibraryRequests<T extends object>(module: T): T {
