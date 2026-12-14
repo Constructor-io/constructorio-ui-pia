@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@constructor-io/constructorio-client-javascript": "^2.93.0",
+    "@constructor-io/constructorio-client-javascript": "^2.96.0",
     "@constructor-io/constructorio-ui-components": "^1.5.0",
     "@constructor-io/constructorio-ui-pia": "file:../../../constructorio-ui-pia.tgz",
     "css-loader": "7.1.2",

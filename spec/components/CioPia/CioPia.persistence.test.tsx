@@ -37,14 +37,15 @@ function stored(storage: Storage, key: string) {
 }
 
 function lastThreadId() {
-  const { calls } = client.agent.pia.getAnswerResults.mock;
-  return (calls[calls.length - 1][2] as { threadId: string }).threadId;
+  const { calls } = client.agent.getQnaInsights.mock;
+  return calls[calls.length - 1][0].threadId;
 }
 
 async function ask(question: string, answer: string) {
-  client.agent.pia.getAnswerResults.mockResolvedValueOnce({
-    qna_result_id: `qna-${answer}`,
-    value: answer,
+  client.agent.getQnaInsights.mockResolvedValueOnce({
+    result_id: `qna-${answer}`,
+    status: 'complete',
+    message: answer,
   });
   const input = screen.getByRole('textbox');
   fireEvent.change(input, { target: { value: question } });
@@ -82,6 +83,15 @@ describe('persistConversation', () => {
     expect(lastThreadId()).toBe(threadId);
   });
 
+  it('tracks the answer with the qna result id as qnaResultId', async () => {
+    render(<CioPia {...props()} />);
+    await ask('Is it waterproof?', 'Yes.');
+
+    expect(client.tracker.trackProductInsightsAgentAnswerView).toHaveBeenCalledWith(
+      expect.objectContaining({ qnaResultId: 'qna-Yes.', answerText: 'Yes.' }),
+    );
+  });
+
   it("keeps a signed-in shopper's conversation in localStorage under their id", async () => {
     render(<CioPia {...props({ userId: 'shopper-1' })} />);
     await ask('Is it waterproof?', 'Yes.');
@@ -92,15 +102,18 @@ describe('persistConversation', () => {
 
   describe("after a restore, the previous product's answer", () => {
     const answerWithProduct = (id: string, name: string) => ({
-      qna_result_id: `qna-${id}`,
-      value: `Answer about ${name}`,
-      item_results: {
-        response: {
-          results: [
-            { value: name, data: { id, url: `https://example.com/${id}`, image_url: 'x.jpg' } },
-          ],
+      result_id: `qna-${id}`,
+      status: 'complete',
+      message: `Answer about ${name}`,
+      item_results: [
+        {
+          response: {
+            results: [
+              { value: name, data: { id, url: `https://example.com/${id}`, image_url: 'x.jpg' } },
+            ],
+          },
         },
-      },
+      ],
     });
 
     const cardNames = (container: HTMLElement) =>
@@ -114,15 +127,19 @@ describe('persistConversation', () => {
           answer: 'Answer about B',
           source: 'user',
           qnaResultId: 'qna-b',
-          items: [{ id: 'b1', name: 'B product', url: 'https://example.com/b1', imageUrl: 'x.jpg' }],
+          items: [
+            { id: 'b1', name: 'B product', url: 'https://example.com/b1', imageUrl: 'x.jpg' },
+          ],
         },
       ]);
     });
 
     it("is not shown or credited on the restored conversation's last turn", async () => {
       const showFeedback = { mode: 'conversation' as const, showFeedback: true };
-      const { container, rerender } = render(<CioPia {...props({ displayConfigs: showFeedback })} />);
-      client.agent.pia.getAnswerResults.mockResolvedValueOnce(
+      const { container, rerender } = render(
+        <CioPia {...props({ displayConfigs: showFeedback })} />,
+      );
+      client.agent.getQnaInsights.mockResolvedValueOnce(
         answerWithProduct('a1', 'A product') as never,
       );
       const input = screen.getByRole('textbox');
@@ -142,7 +159,7 @@ describe('persistConversation', () => {
 
     it('is dropped when it lands after the switch', async () => {
       let resolveA: (value: unknown) => void = () => {};
-      client.agent.pia.getAnswerResults.mockReturnValueOnce(
+      client.agent.getQnaInsights.mockReturnValueOnce(
         new Promise((resolve) => {
           resolveA = resolve;
         }) as never,
@@ -225,11 +242,15 @@ describe('persistConversation', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const { rerender } = render(<CioPia {...props({ userId: undefined })} />);
     rerender(<CioPia {...props({ userId: undefined })} />);
-    expect(warn.mock.calls.filter(([m]) => String(m).includes('no userId was passed'))).toHaveLength(1);
+    expect(
+      warn.mock.calls.filter(([m]) => String(m).includes('no userId was passed')),
+    ).toHaveLength(1);
 
     warn.mockClear();
     render(<CioPia {...props({ userId: null })} />);
-    expect(warn.mock.calls.filter(([m]) => String(m).includes('no userId was passed'))).toHaveLength(0);
+    expect(
+      warn.mock.calls.filter(([m]) => String(m).includes('no userId was passed')),
+    ).toHaveLength(0);
     warn.mockRestore();
   });
 
@@ -265,7 +286,11 @@ describe('persistConversation', () => {
   it('keeps the conversation when the modal closes', async () => {
     const { container } = render(<CioPia {...props({ displayConfigs: { type: 'modal' } })} />);
     const footer = container.querySelector('.cio-pia-conversation-footer') as HTMLElement;
-    client.agent.pia.getAnswerResults.mockResolvedValueOnce({ qna_result_id: 'q', value: 'Yes.' });
+    client.agent.getQnaInsights.mockResolvedValueOnce({
+      result_id: 'q',
+      status: 'complete',
+      message: 'Yes.',
+    });
     const input = within(footer).getAllByRole('textbox')[0];
     fireEvent.change(input, { target: { value: 'Is it waterproof?' } });
     fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });

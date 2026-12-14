@@ -3,6 +3,7 @@ import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ConversationHistory from '../../../src/components/ConversationHistory/ConversationHistory';
 import { DISCLAIMER_TEXT } from '../../../src/constants';
+import { AgentRequestError } from '../../../src/errors';
 
 describe('ConversationHistory Component', () => {
   const baseProps = {
@@ -167,6 +168,20 @@ describe('ConversationHistory Component', () => {
       const secondBlock = screen.getByTestId('error-block');
       expect(secondBlock).toHaveTextContent('Second failure');
       expect(secondBlock).not.toBe(firstBlock);
+    });
+
+    it('shows the translated message, not the status text, for a rejected request', () => {
+      render(
+        <ConversationHistory
+          {...baseProps}
+          conversationHistory={[entry]}
+          error={new AgentRequestError(400)}
+          translations={{ 'Unexpected error': 'Error inesperado' }}
+        />,
+      );
+
+      expect(screen.getByTestId('error-block')).toHaveTextContent('Error inesperado');
+      expect(screen.getByTestId('error-block')).not.toHaveTextContent('status 400');
     });
   });
 
