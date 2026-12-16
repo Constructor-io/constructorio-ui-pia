@@ -88,8 +88,8 @@ describe('Testing Component: CioPiaControl', () => {
       setTimeout(resolve, 0);
     });
 
-    expect(mockClient.agent.pia.getSuggestedQuestions).not.toHaveBeenCalled();
-    expect(mockClient.agent.pia.getAnswerResults).not.toHaveBeenCalled();
+    expect(mockClient.agent.getQnaZeroStateInsights).not.toHaveBeenCalled();
+    expect(mockClient.agent.getQnaInsights).not.toHaveBeenCalled();
     expect(mockClient.agent.getRecs).not.toHaveBeenCalled();
   });
 });

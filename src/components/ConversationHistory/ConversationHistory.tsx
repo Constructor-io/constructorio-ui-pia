@@ -3,6 +3,7 @@ import Answer from '../Answer/Answer';
 import Feedback from '../Feedback/Feedback';
 import Disclaimer from '../CioPia/Disclaimer';
 import ErrorBlock from '../Error/ErrorBlock';
+import { AgentRequestError } from '../../errors';
 import LoadingSkeleton from '../LoadingSkeleton/LoadingSkeleton';
 import PiaCustomCarousel from '../CioPia/PiaCustomCarousel';
 import StatusRegion, { answerStatusMessage } from '../StatusRegion/StatusRegion';
@@ -98,6 +99,8 @@ export default function ConversationHistory({
   const [answeredOnMountId] = useState(() => (lastEntry?.answer ? lastEntry.id : undefined));
   const hasNewAnswer = !!lastEntry?.answer && lastEntry.id !== answeredOnMountId;
   const answerStatus = answerStatusMessage(isAnswerLoading, hasNewAnswer, translations);
+  // A status line is for code, not shoppers: they get the translated fallback.
+  const errorMessage = error instanceof AgentRequestError ? '' : (error?.message ?? '');
 
   const disclaimer = (
     <Disclaimer
@@ -138,7 +141,7 @@ export default function ConversationHistory({
               {isLast && !isLoading && error && (
                 <ErrorBlock
                   key={error.message || translate('Unexpected error', translations)}
-                  message={error.message}
+                  message={errorMessage}
                   translations={translations}
                   announce={false}
                 />

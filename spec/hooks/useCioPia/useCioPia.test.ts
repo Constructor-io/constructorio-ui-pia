@@ -18,35 +18,9 @@ describe('Testing Hook: useCioPia', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockClient.agent.pia.getSuggestedQuestions.mockResolvedValue({ questions: [] });
-    mockClient.agent.pia.getAnswerResults.mockResolvedValue({ qna_result_id: 'id', value: '' });
   });
 
   describe('deprecated parameters merge', () => {
-    it('maps snake_case deprecated parameters to camelCase for suggestedQuestions', async () => {
-      renderHook(() =>
-        useCioPia({
-          apiKey: 'test-key',
-          itemId: 'item-1',
-          cioClient: mockClient as any,
-          parameters: { pre_filter_expression: '{"brand":"Nike"}' },
-        }),
-      );
-
-      await act(async () => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 0);
-        });
-      });
-
-      expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(
-        'item-1',
-        expect.objectContaining({
-          preFilterExpression: { brand: 'Nike' },
-        }),
-      );
-    });
-
     it('maps snake_case deprecated parameters to camelCase for answerResults', async () => {
       const { result } = renderHook(() =>
         useCioPia({
@@ -67,26 +41,28 @@ describe('Testing Hook: useCioPia', () => {
         });
       });
 
-      expect(mockClient.agent.pia.getAnswerResults).toHaveBeenCalledWith(
-        'item-1',
-        'What is this?',
+      expect(mockClient.agent.getQnaInsights).toHaveBeenCalledWith(
         expect.objectContaining({
           guard: true,
-          preFilterExpression: { brand: 'Nike' },
+          qsParam: { pre_filter_expression: { brand: 'Nike' } },
         }),
       );
     });
 
     it('typed parameters take precedence over deprecated parameters', async () => {
-      renderHook(() =>
+      const { result } = renderHook(() =>
         useCioPia({
           apiKey: 'test-key',
           itemId: 'item-1',
           cioClient: mockClient as any,
           parameters: { pre_filter_expression: '{"brand":"Old"}' },
-          suggestedQuestionsParameters: { preFilterExpression: { brand: 'New' } },
+          answerParameters: { preFilterExpression: { brand: 'New' } },
         }),
       );
+
+      act(() => {
+        result.current.answers.getAnswer('What is this?');
+      });
 
       await act(async () => {
         await new Promise((resolve) => {
@@ -94,10 +70,9 @@ describe('Testing Hook: useCioPia', () => {
         });
       });
 
-      expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(
-        'item-1',
+      expect(mockClient.agent.getQnaInsights).toHaveBeenCalledWith(
         expect.objectContaining({
-          preFilterExpression: { brand: 'New' },
+          qsParam: { pre_filter_expression: { brand: 'New' } },
         }),
       );
     });
@@ -118,9 +93,11 @@ describe('Testing Hook: useCioPia', () => {
         });
       });
 
-      const callArgs = mockClient.agent.pia.getSuggestedQuestions.mock.calls[0][1];
-      expect(callArgs.ef_test_cell).toBeUndefined();
-      expect(callArgs.numResults).toBe(5);
+      expect(mockClient.agent.getQnaZeroStateInsights.mock.calls[0][0]).toEqual({
+        pageContext: { pageType: 'pdp', itemId: 'item-1' },
+        numQuestions: 5,
+        stream: false,
+      });
     });
 
     it('does not pass parameters when neither deprecated nor typed params are provided', async () => {
@@ -138,13 +115,10 @@ describe('Testing Hook: useCioPia', () => {
         });
       });
 
-      expect(mockClient.agent.pia.getSuggestedQuestions).toHaveBeenCalledWith(
-        'item-1',
-        expect.objectContaining({ threadId: 'generated-thread-id' }),
-      );
-      const callArgs = mockClient.agent.pia.getSuggestedQuestions.mock.calls[0][1];
-      expect(callArgs.numResults).toBeUndefined();
-      expect(callArgs.preFilterExpression).toBeUndefined();
+      expect(mockClient.agent.getQnaZeroStateInsights.mock.calls[0][0]).toEqual({
+        pageContext: { pageType: 'pdp', itemId: 'item-1' },
+        stream: false,
+      });
     });
   });
 

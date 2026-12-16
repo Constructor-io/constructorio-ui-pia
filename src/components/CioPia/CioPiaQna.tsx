@@ -11,6 +11,7 @@ import useViewportTracking from '../../hooks/useViewportTracking';
 import useViewportCallbacks from '../../hooks/useViewportCallbacks';
 import useReturnFocusToInput from '../../hooks/useReturnFocusToInput';
 import ErrorBlock from '../Error/ErrorBlock';
+import { AgentRequestError } from '../../errors';
 import LoadingSkeleton from '../LoadingSkeleton/LoadingSkeleton';
 import { CioPiaRenderProps } from '../../types';
 import { translate } from '../../utils/translate';
@@ -31,6 +32,7 @@ export default function CioPiaQna(props: CioPiaProps) {
     threadId,
     variationId,
     cioClient,
+    cioClientOptions,
     displayConfigs,
     componentOverrides,
     callbacks,
@@ -75,6 +77,7 @@ export default function CioPiaQna(props: CioPiaProps) {
     threadId: persisted?.threadId ?? threadId,
     variationId,
     cioClient,
+    cioClientOptions,
     suggestedQuestionsParameters,
     answerParameters,
     parameters,
@@ -248,7 +251,8 @@ export default function CioPiaQna(props: CioPiaProps) {
         {!isAnswerLoading && error && (
           <ErrorBlock
             key={error.message || translate('Unexpected error', translations)}
-            message={error.message}
+            // A status line is for code, not shoppers: they get the translated fallback.
+            message={error instanceof AgentRequestError ? '' : error.message}
             translations={translations}
           />
         )}
