@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Question, SuggestedQuestionsParameters } from '../types';
 import type { CioClient } from './usePiaClient';
 import { withLibraryRequests } from '../utils/libraryTag';
+import { toRequestError } from '../errors';
 
 export interface UseSuggestedQuestionsProps {
   itemId: string;
   variationId?: string;
-  threadId?: string;
   cioClient?: CioClient;
   parameters?: SuggestedQuestionsParameters;
 }
@@ -21,7 +21,6 @@ export interface UseSuggestedQuestionsReturn {
 export default function useSuggestedQuestions({
   itemId,
   variationId,
-  threadId,
   cioClient,
   parameters,
 }: UseSuggestedQuestionsProps): UseSuggestedQuestionsReturn {
@@ -46,25 +45,27 @@ export default function useSuggestedQuestions({
     setIsLoading(true);
     setError(null);
 
-    withLibraryRequests(client.agent.pia)
-      .getSuggestedQuestions(itemId, {
-        threadId,
-        variationId,
-        ...parameters,
+    // No threadId: the zero state is the same for every thread. preFilterExpression is not
+    // sent either: it never changed the suggestions.
+    withLibraryRequests(client.agent)
+      .getQnaZeroStateInsights({
+        pageContext: { pageType: 'pdp', itemId, variationId },
+        numQuestions: parameters?.numResults,
+        stream: false,
       })
       .then((response) => {
-        setQuestions(response.questions);
+        setQuestions((response.follow_up_refinement?.options ?? []).map((value) => ({ value })));
         setError(null);
       })
       .catch((err) => {
-        setError(err instanceof Error ? err : new Error('Error fetching questions'));
+        setError(toRequestError(err, 'Error fetching questions'));
       })
       .finally(() => {
         setIsLoading(false);
       });
     // parameters is serialized via serializedParameters to prevent refetch on identity changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasClient, itemId, variationId, threadId, serializedParameters]);
+  }, [hasClient, itemId, variationId, serializedParameters]);
 
   useEffect(() => {
     fetchResult();
