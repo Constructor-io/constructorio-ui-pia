@@ -292,13 +292,35 @@ componentOverrides={{
 
 <Canvas of={CarouselStories.CustomProductCardSubComponents} />
 
-Navigation:
+Navigation. Wire your buttons to `scrollPrev` and `scrollNext`, and give icon-only buttons an `aria-label`:
 
 ```jsx
 componentOverrides={{
   carousel: {
-    previous: { reactNode: () => <button className='my-prev'>←</button> },
-    next: { reactNode: () => <button className='my-next'>→</button> },
+    previous: {
+      reactNode: ({ scrollPrev, canScrollPrev }) => (
+        <button
+          type='button'
+          className='my-prev'
+          onClick={scrollPrev}
+          disabled={!canScrollPrev}
+          aria-label='Previous'>
+          <span aria-hidden='true'>←</span>
+        </button>
+      ),
+    },
+    next: {
+      reactNode: ({ scrollNext, canScrollNext }) => (
+        <button
+          type='button'
+          className='my-next'
+          onClick={scrollNext}
+          disabled={!canScrollNext}
+          aria-label='Next'>
+          <span aria-hidden='true'>→</span>
+        </button>
+      ),
+    },
   },
 }}
 ```
@@ -312,7 +334,7 @@ The top-level `reactNode` replaces the whole widget. It receives `{ items, isLoa
 Pass `handleInputFocus` to your question field's `onFocus`, or focus is neither tracked nor reported to `callbacks.onFocus`:
 
 ```jsx
-<input onFocus={handleInputFocus} />
+<input aria-label='Your question' onFocus={handleInputFocus} />
 ```
 
 Send a picked suggestion through `handleQuestionClick`, so it is tracked as a question click rather than a typed question:

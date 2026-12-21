@@ -378,8 +378,9 @@ export const CustomNavigation: Story = {
               cursor: canScrollPrev ? 'pointer' : 'not-allowed',
               opacity: canScrollPrev ? 1 : 0.4,
               fontSize: '16px',
-            }}>
-            &#8592;
+            }}
+            aria-label='Previous'>
+            <span aria-hidden='true'>&#8592;</span>
           </button>
         ),
       },
@@ -397,8 +398,9 @@ export const CustomNavigation: Story = {
               cursor: canScrollNext ? 'pointer' : 'not-allowed',
               opacity: canScrollNext ? 1 : 0.4,
               fontSize: '16px',
-            }}>
-            &#8594;
+            }}
+            aria-label='Next'>
+            <span aria-hidden='true'>&#8594;</span>
           </button>
         ),
       },
@@ -418,15 +420,25 @@ export const CustomNavigation: Story = {
     carousel: {
       previous: {
         reactNode: ({ scrollPrev, canScrollPrev }) => (
-          <button className="my-prev" onClick={scrollPrev} disabled={!canScrollPrev}>
-            &#8592;
+          <button
+            type="button"
+            className="my-prev"
+            onClick={scrollPrev}
+            disabled={!canScrollPrev}
+            aria-label="Previous">
+            <span aria-hidden="true">&#8592;</span>
           </button>
         ),
       },
       next: {
         reactNode: ({ scrollNext, canScrollNext }) => (
-          <button className="my-next" onClick={scrollNext} disabled={!canScrollNext}>
-            &#8594;
+          <button
+            type="button"
+            className="my-next"
+            onClick={scrollNext}
+            disabled={!canScrollNext}
+            aria-label="Next">
+            <span aria-hidden="true">&#8594;</span>
           </button>
         ),
       },
