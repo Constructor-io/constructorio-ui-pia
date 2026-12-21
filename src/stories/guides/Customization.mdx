@@ -18,20 +18,41 @@ import '@constructor-io/constructorio-ui-pia/styles.css';
 
 Styles are scoped to `.cio-pia`, and elements use `cio-`-prefixed BEM class names. The JavaScript bundle includes the stylesheet unless `includeCSS: false`.
 
-CSS custom properties on `.cio-pia-container`:
+Set these CSS custom properties on `.cio-pia-container`:
+
+<Markdown>
+  {`
+| Property | Default | What it styles |
+|---|---|---|
+| \`--cio-pia-chat-question-bg\` | \`#f0f0f5\` | The shopper's question bubble |
+| \`--cio-pia-chat-answer-bg\` | \`#f8f8fa\` | The answer bubble |
+| \`--cio-pia-conversation-max-height\` | \`600px\` | The conversation's height before it scrolls. Conversation mode and the modal |
+| \`--cio-pia-modal-height\` | \`80vh\` | The modal's height |
+| \`--cio-pia-modal-max-width\` | \`640px\` | The modal's widest size |
+| \`--cio-pia-modal-min-width\` | \`320px\` | The modal's narrowest size |
+`}
+</Markdown>
+
+Both demos below set all six:
 
 ```css
 .cio-pia-container {
-  --cio-pia-chat-question-bg: #f0f0f5;
-  --cio-pia-chat-answer-bg: #f8f8fa;
-  --cio-pia-conversation-max-height: 600px;
-  --cio-pia-modal-height: 80vh;
-  --cio-pia-modal-max-width: 640px;
-  --cio-pia-modal-min-width: 320px;
+  --cio-pia-chat-question-bg: #e0f2fe;
+  --cio-pia-chat-answer-bg: #fef9c3;
+  --cio-pia-conversation-max-height: 320px;
+  --cio-pia-modal-height: 60vh;
+  --cio-pia-modal-max-width: 480px;
+  --cio-pia-modal-min-width: 280px;
 }
 ```
 
+Conversation mode:
+
 <Canvas of={StylingStories.CustomProperties} />
+
+Modal. Ask a question to open it:
+
+<Canvas of={StylingStories.ModalCustomProperties} />
 
 ## Translations
 
