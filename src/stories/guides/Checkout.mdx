@@ -11,6 +11,8 @@ Triggers render in `default` and `conversation` modes and in the modal, below th
 
 PIA renders the buttons and nothing else. The checkout flow, and where it renders, is yours.
 
+Ask **"What alternative products are available for this item?"**, then click a button. `onTrigger` receives the answer's products in `state.items`. The cart on the right stands in for your checkout and shows what each button put in it.
+
 <Canvas of={CheckoutStories.MultipleTriggers} />
 
 ## Setup

@@ -124,7 +124,7 @@ export const Default: Story = {
       description: {
         story:
           'The default carousel and product card shipped by the library. Rendered with mock ' +
-          'items since the demo server does not return products.',
+          'items, so it shows without asking a question.',
       },
       source: {
         code: `// The default carousel renders automatically when an answer has products.
