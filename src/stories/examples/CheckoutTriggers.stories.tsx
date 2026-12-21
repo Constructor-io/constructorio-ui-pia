@@ -16,7 +16,45 @@ type StoryTrigger = CheckoutTrigger & { pick?: (items: Item[]) => Item[] };
 
 const pageProduct: Item = { id: DEMO_ITEM_ID, name: DEMO_ITEM_NAME, price: 12.49 };
 const answerOrPageProduct = (items: Item[]) => (items.length > 0 ? items : [pageProduct]);
-const hasProducts = (state: CioPiaRenderProps) => (state.items?.length ?? 0) > 0;
+
+/**
+ * The products of the latest answer. A live answer's are in `items`; a saved answer's stay on
+ * its entry in `conversationHistory` until the next live answer arrives.
+ */
+const latestProducts = (state: CioPiaRenderProps): Item[] =>
+  state.items?.length
+    ? state.items
+    : (state.conversationHistory[state.conversationHistory.length - 1]?.items ?? []);
+const hasProducts = (state: CioPiaRenderProps) => latestProducts(state).length > 0;
+
+const productImage = (id: string) =>
+  `https://d17bbgoo3npfov.cloudfront.net/images/farmstand-${id}.png`;
+
+/** Products the demo API returns for "What alternative products are available for this item?". */
+const savedProducts: Item[] = [
+  ['149100219', 'Ensure Nutrition Shake Original Milk Chocolate - 6-8 Fl. Oz.', 12.49],
+  ['149100217', 'Ensure Plus Nutrition Shake Vanilla - 6-8 Fl. Oz.', 13.59],
+  ['960133397', 'Ensure High Protein Nutrition Shake Vanilla - 6-8 Fl. Oz.', 15.89],
+  ['960091068', 'Premier Protein Energy For Everyday Protein Shake Vanilla - 4-11 Fl. Oz.', 10.19],
+].map(([id, name, price]) => ({
+  id: id as string,
+  name: name as string,
+  price,
+  imageUrl: productImage(id as string),
+}));
+
+/** A saved answer with products, so the checkout buttons and cart work before any question. */
+const savedConversation = [
+  {
+    id: 1,
+    question: 'What alternative products are available for this item?',
+    answer:
+      'Here are a few alternatives: another Ensure Original flavor, Ensure Plus for more ' +
+      'calories, Ensure High Protein for more protein, or Premier Protein as a lower-cost shake.',
+    source: 'suggestion' as const,
+    items: savedProducts,
+  },
+];
 
 const money = (value: Item['price']) => `$${Number(value ?? 0).toFixed(2)}`;
 
@@ -50,7 +88,7 @@ function FakeCart({ triggerId, items }: { triggerId: string | null; items: Item[
       </div>
       {triggerId === null ? (
         <p style={{ margin: '12px 0 0', color: '#6b7080' }}>
-          Ask a question, then click a checkout button under the answer.
+          Click a checkout button under the answer.
         </p>
       ) : (
         <>
@@ -111,7 +149,7 @@ function PiaWithCart({ checkoutTriggers = [], ...props }: CioPiaProps) {
     ({ pick = answerOrPageProduct, ...trigger }) => ({
       ...trigger,
       onTrigger: (state: CioPiaRenderProps) => {
-        setCart({ id: trigger.id, items: pick(state.items ?? []) });
+        setCart({ id: trigger.id, items: pick(latestProducts(state)) });
         trigger.onTrigger(state);
       },
     }),
@@ -170,17 +208,19 @@ export const GatedOnAnswer: Story = {
 };
 
 /**
- * Parallel paths from one answer. "Buy this shake" buys the page's product. The other two
- * show once the answer has products: ask about alternatives to get some.
+ * Parallel paths from one answer. Starts from a saved answer with products, so the buttons
+ * show at once. "Buy this shake" buys the page's product; the other two buy the answer's.
  */
 export const MultipleTriggers: Story = {
   args: {
     ...baseArgs,
+    displayConfigs: { mode: 'conversation' },
+    initialConversationHistory: savedConversation,
     checkoutTriggers: [
       {
         id: 'buy-this',
         label: 'Buy this shake',
-        triggerWhen: (state) => !!state.currentAnswer,
+        triggerWhen: (state) => !!state.currentAnswer || state.conversationHistory.length > 0,
         pick: () => [pageProduct],
         onTrigger: action('onTrigger: buy-this'),
       },
