@@ -23,7 +23,7 @@ To choose the client's id storage yourself, pass `cioClientOptions.idOptions`. T
 
 ## Callbacks
 
-For your own analytics or behaviour. `context` is `{ itemId, threadId }`.
+For your own analytics or behavior. `context` is `{ itemId, threadId }`.
 
 <Markdown>
   {`
@@ -33,7 +33,7 @@ For your own analytics or behaviour. `context` is `{ itemId, threadId }`.
 | \`onAnswer\` | \`(history, context) => void\` | An answer arrives. Receives the full conversation |
 | \`onProductCardClick\` | \`(item) => void\` | A product card is clicked |
 | \`onAddToCart\` | \`(item, event) => void\` | "Add to Cart" is clicked. Passing it is what renders the button |
-| \`onFeedback\` | \`(type: 'up' \\| 'down') => void\` | Feedback is given (needs \`showFeedback: true\`) |
+| \`onFeedback\` | \`(type) => void\` | Feedback is given (needs \`showFeedback: true\`). \`type\` is \`'up'\` or \`'down'\` |
 | \`onFocus\` | \`(context) => void\` | The input is focused |
 | \`onView\` | \`(context) => void\` | The widget enters the viewport |
 | \`onOutOfView\` | \`(context) => void\` | The widget leaves the viewport |
@@ -73,7 +73,7 @@ const callbacks = {
 
 ## View threshold
 
-`product_insights_agent.view` fires once 50% of the widget is visible. Lower it for tall placements, or for impression parity in A/B tests:
+`product_insights_agent_view` fires once 50% of the widget is visible. Lower it for tall placements, or for impression parity in A/B tests:
 
 ```jsx
 <CioPia trackingConfigs={{ viewThreshold: 0.01 }} … />

@@ -1,4 +1,5 @@
-import { Meta } from '@storybook/blocks';
+import { Meta, Canvas } from '@storybook/blocks';
+import * as ErrorsStories from '../examples/Errors.stories';
 
 <Meta title='Guides/FAQ' />
 
@@ -6,7 +7,11 @@ import { Meta } from '@storybook/blocks';
 
 ## What happens when a request fails?
 
-An error message with a Retry button replaces the answer. Retry re-submits the last question. To render your own, read the `error` render prop. See [Customization](?path=/docs/guides-customization--docs#errors).
+An error message replaces the answer. If the suggested questions fail to load, it shows before any question is asked. To render your own, read the `error` render prop. See [Customization](?path=/docs/guides-customization--docs#errors).
+
+This demo uses an unknown API key, so every request fails.
+
+<Canvas of={ErrorsStories.FailedRequest} />
 
 ## What shows while waiting for an answer?
 

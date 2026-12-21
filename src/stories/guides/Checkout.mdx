@@ -11,6 +11,8 @@ Triggers render in `default` and `conversation` modes and in the modal, below th
 
 PIA renders the buttons and nothing else. The checkout flow, and where it renders, is yours.
 
+The demo starts with a saved answer that has products. Click a button: the cart on the right stands in for your checkout and shows what it put in it. `onTrigger` receives a live answer's products in `state.items`. A saved answer's products are on its entry in `state.conversationHistory`.
+
 <Canvas of={CheckoutStories.MultipleTriggers} />
 
 ## Setup
@@ -134,7 +136,13 @@ type CheckoutTrigger = {
 ```tsx
 // Hide until an answer has been shown — works in every mode.
 triggerWhen: (state) => !!state.currentAnswer;
+```
 
+Ask a question to bring the button in:
+
+<Canvas of={CheckoutStories.GatedOnAnswer} />
+
+```tsx
 // Conversation mode and the modal also fill conversationHistory, so you can
 // gate on depth there. It stays empty in default mode.
 triggerWhen: (state) => state.conversationHistory.length >= 2;
@@ -146,6 +154,8 @@ renderButton: ({ onClick, label, disabled }) => (
   </MyButton>
 );
 ```
+
+<Canvas of={CheckoutStories.CustomButton} />
 
 PIA does not reset your checkout flow — call `flow.clearState()` from your own close handler.
 

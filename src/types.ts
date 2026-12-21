@@ -53,7 +53,7 @@ export type ScrollAnchor = 'bottom' | 'latestQuestion';
 export type CioPiaTrackingConfigs = {
   /**
    * Fraction of the container (0–1) that must be visible before the
-   * `product_insights_agent.view` event fires. Defaults to `0.5`.
+   * `product_insights_agent_view` event fires. Defaults to `0.5`.
    */
   viewThreshold?: number;
 };

@@ -2,6 +2,7 @@ import { Meta, Canvas, Markdown } from '@storybook/blocks';
 import * as OverridesStories from '../examples/ComponentOverrides.stories';
 import * as CarouselStories from '../examples/Carousel.stories';
 import * as TranslationsStories from '../examples/Translations.stories';
+import * as StylingStories from '../examples/Styling.stories';
 
 <Meta title='Guides/Customization' />
 
@@ -17,18 +18,41 @@ import '@constructor-io/constructorio-ui-pia/styles.css';
 
 Styles are scoped to `.cio-pia`, and elements use `cio-`-prefixed BEM class names. The JavaScript bundle includes the stylesheet unless `includeCSS: false`.
 
-CSS custom properties on `.cio-pia-container`:
+Set these CSS custom properties on `.cio-pia-container`:
+
+<Markdown>
+  {`
+| Property | Default | What it styles |
+|---|---|---|
+| \`--cio-pia-chat-question-bg\` | \`#f0f0f5\` | The shopper's question bubble |
+| \`--cio-pia-chat-answer-bg\` | \`#f8f8fa\` | The answer bubble |
+| \`--cio-pia-conversation-max-height\` | \`600px\` | The conversation's height before it scrolls. Conversation mode and the modal |
+| \`--cio-pia-modal-height\` | \`80vh\` | The modal's height |
+| \`--cio-pia-modal-max-width\` | \`640px\` | The modal's widest size |
+| \`--cio-pia-modal-min-width\` | \`320px\` | The modal's narrowest size |
+`}
+</Markdown>
+
+Both demos below set all six:
 
 ```css
 .cio-pia-container {
-  --cio-pia-chat-question-bg: #f0f0f5;
-  --cio-pia-chat-answer-bg: #f8f8fa;
-  --cio-pia-conversation-max-height: 600px;
-  --cio-pia-modal-height: 80vh;
-  --cio-pia-modal-max-width: 640px;
-  --cio-pia-modal-min-width: 320px;
+  --cio-pia-chat-question-bg: #e0f2fe;
+  --cio-pia-chat-answer-bg: #fef9c3;
+  --cio-pia-conversation-max-height: 320px;
+  --cio-pia-modal-height: 60vh;
+  --cio-pia-modal-max-width: 480px;
+  --cio-pia-modal-min-width: 280px;
 }
 ```
+
+Conversation mode:
+
+<Canvas of={StylingStories.CustomProperties} />
+
+Modal. Ask a question to open it:
+
+<Canvas of={StylingStories.ModalCustomProperties} />
 
 ## Translations
 
@@ -53,7 +77,6 @@ An **empty string is used as-is**, which is how you hide a visible string. Do no
   Close: '…',                                // modal close button
   'Add to Cart': '…',
   'Unexpected error': '…',
-  Retry: '…',
   'Conversation history': '…',
   'Loading answer': '…',                     // announced while loading
   'Answer ready': '…',                       // announced when the answer arrives
@@ -101,6 +124,8 @@ componentOverrides={{
 }}
 ```
 
+Ask a question to see the override:
+
 <Canvas of={OverridesStories.CustomAnswer} />
 
 ### Suggested questions
@@ -122,6 +147,38 @@ componentOverrides={{
 
 ### Input
 
+Pass `inputRef` to your field, so focus returns to it after an answer loads, and `onFocus`, so focus is tracked.
+
+```jsx
+componentOverrides={{
+  input: {
+    reactNode: ({ onSubmit, onFocus, inputRef, disabled, placeholder }) => (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const field = e.currentTarget.elements.question;
+          if (field.value.trim()) onSubmit(field.value.trim());
+          field.value = '';
+        }}>
+        <input
+          name='question'
+          ref={inputRef}
+          onFocus={onFocus}
+          disabled={disabled}
+          placeholder={placeholder}
+          aria-label={placeholder || 'Your question'}
+        />
+        <button type='submit' disabled={disabled}>
+          Ask
+        </button>
+      </form>
+    ),
+  },
+}}
+```
+
+The demo below replaces the input with a text area that grows as you type:
+
 <Canvas of={OverridesStories.CustomInput} />
 
 ### Disclaimer
@@ -135,6 +192,8 @@ componentOverrides={{
   },
 }}
 ```
+
+The disclaimer shows with an answer. Ask a question to see the override:
 
 <Canvas of={OverridesStories.CustomDisclaimer} />
 
@@ -155,6 +214,8 @@ componentOverrides={{
 }}
 ```
 
+Ask a question to see the override:
+
 <Canvas of={OverridesStories.CustomFeedback} />
 
 ### Loading
@@ -174,12 +235,14 @@ componentOverrides={{
 }}
 ```
 
+Ask a question to see each loading state while the answer loads:
+
 <Canvas of={OverridesStories.CustomLoading} />
 <Canvas of={OverridesStories.CustomLoadingWithSkeleton} />
 
 ### Carousel
 
-These render the carousel directly with mock items, because the demo server returns no products.
+These render the carousel directly with mock items, so you can see it without asking a question.
 
 The default:
 
@@ -229,13 +292,35 @@ componentOverrides={{
 
 <Canvas of={CarouselStories.CustomProductCardSubComponents} />
 
-Navigation:
+Navigation. Wire your buttons to `scrollPrev` and `scrollNext`, and give icon-only buttons an `aria-label`:
 
 ```jsx
 componentOverrides={{
   carousel: {
-    previous: { reactNode: () => <button className='my-prev'>←</button> },
-    next: { reactNode: () => <button className='my-next'>→</button> },
+    previous: {
+      reactNode: ({ scrollPrev, canScrollPrev }) => (
+        <button
+          type='button'
+          className='my-prev'
+          onClick={scrollPrev}
+          disabled={!canScrollPrev}
+          aria-label='Previous'>
+          <span aria-hidden='true'>←</span>
+        </button>
+      ),
+    },
+    next: {
+      reactNode: ({ scrollNext, canScrollNext }) => (
+        <button
+          type='button'
+          className='my-next'
+          onClick={scrollNext}
+          disabled={!canScrollNext}
+          aria-label='Next'>
+          <span aria-hidden='true'>→</span>
+        </button>
+      ),
+    },
   },
 }}
 ```
@@ -249,15 +334,17 @@ The top-level `reactNode` replaces the whole widget. It receives `{ items, isLoa
 Pass `handleInputFocus` to your question field's `onFocus`, or focus is neither tracked nor reported to `callbacks.onFocus`:
 
 ```jsx
-<input onFocus={handleInputFocus} />
+<input aria-label='Your question' onFocus={handleInputFocus} />
 ```
 
 Send a picked suggestion through `handleQuestionClick`, so it is tracked as a question click rather than a typed question:
 
 ```jsx
-{displayedQuestions.map(({ value }) => (
-  <button key={value} onClick={() => handleQuestionClick(value)}>{value}</button>
-))}
+displayedQuestions.map(({ value }) => (
+  <button key={value} onClick={() => handleQuestionClick(value)}>
+    {value}
+  </button>
+));
 ```
 
 <Canvas of={OverridesStories.FullCustomLayout} />
