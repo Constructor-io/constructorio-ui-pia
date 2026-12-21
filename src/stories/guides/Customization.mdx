@@ -2,6 +2,7 @@ import { Meta, Canvas, Markdown } from '@storybook/blocks';
 import * as OverridesStories from '../examples/ComponentOverrides.stories';
 import * as CarouselStories from '../examples/Carousel.stories';
 import * as TranslationsStories from '../examples/Translations.stories';
+import * as StylingStories from '../examples/Styling.stories';
 
 <Meta title='Guides/Customization' />
 
@@ -29,6 +30,8 @@ CSS custom properties on `.cio-pia-container`:
   --cio-pia-modal-min-width: 320px;
 }
 ```
+
+<Canvas of={StylingStories.CustomProperties} />
 
 ## Translations
 
@@ -255,9 +258,11 @@ Pass `handleInputFocus` to your question field's `onFocus`, or focus is neither 
 Send a picked suggestion through `handleQuestionClick`, so it is tracked as a question click rather than a typed question:
 
 ```jsx
-{displayedQuestions.map(({ value }) => (
-  <button key={value} onClick={() => handleQuestionClick(value)}>{value}</button>
-))}
+displayedQuestions.map(({ value }) => (
+  <button key={value} onClick={() => handleQuestionClick(value)}>
+    {value}
+  </button>
+));
 ```
 
 <Canvas of={OverridesStories.FullCustomLayout} />

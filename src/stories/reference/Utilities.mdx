@@ -112,7 +112,10 @@ By default only the tags markdown produces are kept (paragraphs, emphasis, links
 ```tsx
 renderMarkdown(text, {
   sanitize: (purifier, html, { config }) => {
-    return purifier.sanitize(html, { ...config, ALLOWED_TAGS: [...(config.ALLOWED_TAGS ?? []), 'span'] });
+    return purifier.sanitize(html, {
+      ...config,
+      ALLOWED_TAGS: [...(config.ALLOWED_TAGS ?? []), 'span'],
+    });
   },
 });
 ```

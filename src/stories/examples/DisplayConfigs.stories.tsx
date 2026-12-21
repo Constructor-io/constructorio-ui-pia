@@ -115,3 +115,15 @@ export const WithLimitedQuestions: Story = {
     suggestedQuestionsParameters: { numResults: 2 },
   },
 };
+
+export const ScrollToLatestQuestion: Story = {
+  args: {
+    apiKey: DEMO_API_KEY,
+    itemId: DEMO_ITEM_ID,
+    itemName: DEMO_ITEM_NAME,
+    displayConfigs: {
+      mode: 'conversation',
+      scrollAnchor: 'latestQuestion',
+    },
+  },
+};

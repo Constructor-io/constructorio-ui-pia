@@ -134,6 +134,22 @@ export const Default: Story = {
   },
 };
 
+export const WithCurrency: Story = {
+  args: { priceCurrency: '€' },
+  parameters: {
+    docs: {
+      source: {
+        code: `<CioPia
+  apiKey="YOUR_API_KEY"
+  itemId={itemId}
+  itemName={itemName}
+  productCardProps={{ priceCurrency: '€' }}
+/>`,
+      },
+    },
+  },
+};
+
 export const WithAddToCart: Story = {
   args: {
     callbacks: {

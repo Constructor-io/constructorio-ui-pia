@@ -32,7 +32,12 @@ One question, one answer. A new question replaces the previous answer.
 Multi-turn chat with history and follow-up questions.
 
 ```jsx
-<CioPia apiKey='YOUR_API_KEY' itemId={itemId} itemName={itemName} displayConfigs={{ mode: 'conversation' }} />
+<CioPia
+  apiKey='YOUR_API_KEY'
+  itemId={itemId}
+  itemName={itemName}
+  displayConfigs={{ mode: 'conversation' }}
+/>
 ```
 
 <Canvas of={DisplayConfigsStories.ConversationMode} />
@@ -44,10 +49,25 @@ To keep a conversation across page loads, see [Conversations](?path=/docs/guides
 An inline preview that opens a dialog when a question is asked. Always runs in conversation mode.
 
 ```jsx
-<CioPia apiKey='YOUR_API_KEY' itemId={itemId} itemName={itemName} displayConfigs={{ type: 'modal' }} />
+<CioPia
+  apiKey='YOUR_API_KEY'
+  itemId={itemId}
+  itemName={itemName}
+  displayConfigs={{ type: 'modal' }}
+/>
 ```
 
 <Canvas of={DisplayConfigsStories.ModalType} />
+
+## Scroll to the latest question
+
+Ask two or three questions to see each new one move to the top.
+
+```jsx
+<CioPia displayConfigs={{ mode: 'conversation', scrollAnchor: 'latestQuestion' }} … />
+```
+
+<Canvas of={DisplayConfigsStories.ScrollToLatestQuestion} />
 
 ## Feedback, Learn More, disclaimer
 
