@@ -1,1 +1,44 @@
 <link rel="shortcut icon" href="https://constructor.com/hubfs/constructor-favicon-2024-1.svg">
+<script>
+  // Old links from before the docs restructure (#173) still circulate in customer docs.
+  // Rewrite them to their new page before Storybook reads the URL. Keys are the old title ids.
+  (function () {
+    var moved = {
+      'general-introduction': 'introduction',
+      'general-faq': 'guides-faq',
+      'general-utilities': 'components-utilities-utilities',
+      'general-integration-guide-pia-guide': 'guides-integration-guide',
+      'general-integration-guide-examples': 'guides-integration-guide',
+      'general-integration-guide-ab-testing-guide': 'guides-ab-testing',
+      'general-integration-guide-checkout-guide': 'guides-checkout',
+      'general-integration-guide-persistent-conversations-guide': 'guides-conversations',
+      'components-ciopia': 'components-utilities-ciopia',
+      'components-ciopia-checkouttriggers': 'guides-checkout',
+      'components-ciopia-componentoverrides': 'guides-customization',
+      'components-ciopia-displayconfigs': 'guides-display-modes',
+      'components-ciopia-mobile': 'guides-display-modes',
+      'components-ciopia-translations': 'guides-customization',
+      'components-piacustomcarousel': 'guides-customization',
+      'components-piaconversation': 'guides-display-modes',
+      'components-piamodal': 'guides-display-modes',
+      'components-errorblock': 'guides-faq',
+      'components-answer': 'components-utilities-ciopia',
+      'components-feedback': 'components-utilities-ciopia',
+      'components-input': 'components-utilities-ciopia',
+      'components-suggestedquestion': 'components-utilities-ciopia',
+      'components-suggestedquestionscontainer': 'components-utilities-ciopia',
+    };
+    var params = new URLSearchParams(window.location.search);
+    var match = /^\/(?:docs|story)\/(.+?)--/.exec(params.get('path') || '');
+    if (!match) return;
+    var title = match[1];
+    var target = moved[title];
+    // Any other id from a removed section (such as the old hooks pages) opens the Introduction.
+    if (!target && /^(general|hooks|components)-/.test(title) && !/^components-utilities-/.test(title)) {
+      target = 'introduction';
+    }
+    if (!target) return;
+    params.set('path', '/docs/' + target + '--docs');
+    window.history.replaceState(null, '', window.location.pathname + '?' + params.toString() + window.location.hash);
+  })();
+</script>
