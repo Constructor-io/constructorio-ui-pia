@@ -133,7 +133,7 @@ const meta = {
       description: [
         'Tracking configuration options.',
         '',
-        '`viewThreshold?: number` — Fraction of the container (0–1) that must be visible before the `product_insights_agent.view` event fires. Defaults to `0.5`.',
+        '`viewThreshold?: number` — Fraction of the container (0–1) that must be visible before the `product_insights_agent_view` event fires. Defaults to `0.5`.',
       ].join('\n'),
       table: { type: { summary: 'CioPiaTrackingConfigs' } },
     },
@@ -144,6 +144,23 @@ const meta = {
         '`numResults?: number` — Number of suggested questions to fetch.',
       ].join('\n'),
       table: { type: { summary: 'SuggestedQuestionsParameters' } },
+    },
+    answerParameters: {
+      description: [
+        'Parameters for the answer request.',
+        '',
+        '`preFilterExpression?: FilterExpression` — Limits the products in the answer. Sent as `qs.pre_filter_expression`.',
+        '',
+        '`guard?: boolean` — Turns the content moderation check on or off.',
+        '',
+        '`fmtOptions?: Record<string, any>` — Options to format parts of the answer.',
+      ].join('\n'),
+      table: { type: { summary: 'AnswerRequestParameters' } },
+    },
+    recsPodParameters: {
+      description:
+        "Parameters for the recommendations request, used by `mode: 'recommendations'`. Not yet available: that mode renders nothing.",
+      table: { type: { summary: 'RecsPodParameters' } },
     },
     abTest: {
       description: [

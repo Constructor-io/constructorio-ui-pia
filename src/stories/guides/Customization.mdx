@@ -77,7 +77,6 @@ An **empty string is used as-is**, which is how you hide a visible string. Do no
   Close: '…',                                // modal close button
   'Add to Cart': '…',
   'Unexpected error': '…',
-  Retry: '…',
   'Conversation history': '…',
   'Loading answer': '…',                     // announced while loading
   'Answer ready': '…',                       // announced when the answer arrives
@@ -125,6 +124,8 @@ componentOverrides={{
 }}
 ```
 
+Ask a question to see the override:
+
 <Canvas of={OverridesStories.CustomAnswer} />
 
 ### Suggested questions
@@ -146,6 +147,38 @@ componentOverrides={{
 
 ### Input
 
+Pass `inputRef` to your field, so focus returns to it after an answer loads, and `onFocus`, so focus is tracked.
+
+```jsx
+componentOverrides={{
+  input: {
+    reactNode: ({ onSubmit, onFocus, inputRef, disabled, placeholder }) => (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const field = e.currentTarget.elements.question;
+          if (field.value.trim()) onSubmit(field.value.trim());
+          field.value = '';
+        }}>
+        <input
+          name='question'
+          ref={inputRef}
+          onFocus={onFocus}
+          disabled={disabled}
+          placeholder={placeholder}
+          aria-label={placeholder || 'Your question'}
+        />
+        <button type='submit' disabled={disabled}>
+          Ask
+        </button>
+      </form>
+    ),
+  },
+}}
+```
+
+The demo below replaces the input with a text area that grows as you type:
+
 <Canvas of={OverridesStories.CustomInput} />
 
 ### Disclaimer
@@ -159,6 +192,8 @@ componentOverrides={{
   },
 }}
 ```
+
+The disclaimer shows with an answer. Ask a question to see the override:
 
 <Canvas of={OverridesStories.CustomDisclaimer} />
 
@@ -179,6 +214,8 @@ componentOverrides={{
 }}
 ```
 
+Ask a question to see the override:
+
 <Canvas of={OverridesStories.CustomFeedback} />
 
 ### Loading
@@ -197,6 +234,8 @@ componentOverrides={{
   },
 }}
 ```
+
+Ask a question to see each loading state while the answer loads:
 
 <Canvas of={OverridesStories.CustomLoading} />
 <Canvas of={OverridesStories.CustomLoadingWithSkeleton} />

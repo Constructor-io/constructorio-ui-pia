@@ -32,7 +32,7 @@ const cell = window.cnstrc?.testCell;
 `}
 </Markdown>
 
-Both arms fire `product_insights_agent.view` through the same viewport tracking, so they're measured the same way.
+Both arms fire `product_insights_agent_view` through the same viewport tracking, so they're measured the same way.
 
 ## `testCells`
 
@@ -49,6 +49,8 @@ Required. Pass `false` explicitly for the test arm: if it were optional, leaving
 Set `testCells` on the client instead. `abTest.testCells` is then ignored, with a warning. `isControl` works the same.
 
 ```jsx
+import ConstructorIOClient from '@constructor-io/constructorio-client-javascript';
+
 const cioClient = new ConstructorIOClient({ apiKey: 'YOUR_API_KEY', sendTrackingEvents: true, testCells: { constructorio: cell } });
 
 <CioPia cioClient={cioClient} abTest={{ isControl: cell === 'control' }} … />;
