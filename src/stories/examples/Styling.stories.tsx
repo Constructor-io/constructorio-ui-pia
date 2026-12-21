@@ -30,6 +30,20 @@ export const CustomProperties: Story = {
     itemId: DEMO_ITEM_ID,
     itemName: DEMO_ITEM_NAME,
     displayConfigs: { mode: 'conversation' },
+    initialConversationHistory: [
+      {
+        id: 1,
+        question: 'Is it gluten free?',
+        answer: 'This answer bubble uses --cio-pia-chat-answer-bg.',
+        source: 'user',
+      },
+      {
+        id: 2,
+        question: 'How many calories are in one bottle?',
+        answer: 'The question bubbles use --cio-pia-chat-question-bg.',
+        source: 'user',
+      },
+    ],
   },
   decorators: [
     (StoryFn) => (
