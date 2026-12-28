@@ -81,13 +81,8 @@ export type CioPiaAbTest = {
    * and does not fire the `onView` / `onOutOfView` callbacks — the control arm reports through
    * Constructor's own view event only.
    *
-   * Required: for a test you run, stating the arm per shopper is the one thing only you can know,
-   * and leaving it out would silently put every shopper in the test arm with no control group.
-   *
-   * For a PIA on/off test that Constructor runs, leave `abTest` out: the service reports the arm
-   * (`features.disable_pia`) and the widget renders the same placeholder for control shoppers.
-   * Until the suggested questions return, a control shopper briefly sees the loading widget;
-   * `onView` waits for them, so it never fires for a control shopper.
+   * Required: stating the arm per shopper is the one thing only you can know, and leaving it
+   * out would silently put every shopper in the test arm with no control group at all.
    */
   isControl: boolean;
 };
