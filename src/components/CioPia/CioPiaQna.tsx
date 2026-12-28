@@ -215,7 +215,8 @@ export default function CioPiaQna(props: CioPiaProps) {
     priceCurrency,
   };
 
-  // After every hook: the service, not the host, put this shopper in the PIA on/off control group.
+  // After every hook: the zero state from useCioPia put this shopper in the PIA on/off control
+  // group, so CioPiaControl takes over rendering and the view event.
   if (pia.suggestedQuestions.isPiaDisabled) {
     return <CioPiaControl {...props} />;
   }

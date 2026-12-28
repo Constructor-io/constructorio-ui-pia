@@ -1750,6 +1750,17 @@ describe('CioPia Component', () => {
       });
     });
 
+    it('renders the placeholder in conversation mode when the service reports disable_pia', () => {
+      mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+
+      const { getByTestId, queryByTestId } = render(
+        <CioPia {...mockProps} itemName='Test Item' displayConfigs={{ mode: 'conversation' }} />,
+      );
+
+      expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+      expect(queryByTestId('cio-pia-container')).not.toBeInTheDocument();
+    });
+
     it('renders the widget when the service does not report disable_pia', () => {
       mockUseCioPia({ isPiaDisabled: false });
 
