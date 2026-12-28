@@ -20,6 +20,7 @@ import PiaModal from '../PiaConversation/PiaModal';
 import PiaConversation from '../PiaConversation/PiaConversation';
 import StatusRegion, { answerStatusMessage } from '../StatusRegion/StatusRegion';
 import CheckoutTriggerBar from './CheckoutTriggerBar';
+import CioPiaControl from '../CioPiaControl/CioPiaControl';
 import type { CioPiaProps } from './types';
 
 /** The question-and-answer experience: `mode: 'default'`, `mode: 'conversation'`, and the modal. */
@@ -208,6 +209,11 @@ export default function CioPiaQna(props: CioPiaProps) {
     onInputFocus: handleInputFocus,
     priceCurrency,
   };
+
+  // After every hook: the service, not the host, put this shopper in the PIA on/off control group.
+  if (pia.suggestedQuestions.isPiaDisabled) {
+    return <CioPiaControl {...props} />;
+  }
 
   if (type === 'modal') {
     return (

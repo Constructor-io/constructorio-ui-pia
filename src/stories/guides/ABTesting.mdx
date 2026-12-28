@@ -56,6 +56,14 @@ const cioClient = new ConstructorIOClient({ apiKey: 'YOUR_API_KEY', sendTracking
 <CioPia cioClient={cioClient} abTest={{ isControl: cell === 'control' }} … />;
 ```
 
+## Tests Constructor runs (`disable_pia`)
+
+When Constructor runs a PIA on/off test for you, the service assigns the arm, so you pass no `abTest`. The suggested questions response carries `features: { disable_pia: true }` for a control shopper, and the widget then renders the same placeholder as `isControl: true`.
+
+- The control arm sends one suggested questions request, which comes back empty, and no answer requests. The loading skeleton shows until it returns.
+- It applies to the `default` and `conversation` modes and the modal. `mode: 'recommendations'` does not read it.
+- A shopper with no client id (`i`) is always in the test arm. The browser client sends one by default.
+
 ## Verify
 
 In the network tab, filter on `cnstrc`. Both arms should send `product_insights_agent_view` with `ef-<testName>=<cellName>`. The control arm should send no question or answer requests.

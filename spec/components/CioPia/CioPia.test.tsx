@@ -118,6 +118,7 @@ function mockUseCioPia({
   answerIsLoading = false,
   questionsError = null,
   answerError = null,
+  isPiaDisabled = false,
 }: {
   questionsData?: { value: string }[];
   answerData?: GetAnswerResultsResponse | null;
@@ -126,6 +127,7 @@ function mockUseCioPia({
   answerIsLoading?: boolean;
   questionsError?: Error | null;
   answerError?: Error | null;
+  isPiaDisabled?: boolean;
 } = {}) {
   mockUseCioPiaHook.mockImplementation(() => ({
     threadId: mockGeneratedThreadId,
@@ -133,6 +135,7 @@ function mockUseCioPia({
       data: questionsData,
       isLoading: questionIsLoading,
       error: questionsError,
+      isPiaDisabled,
       getSuggestedQuestions: mockGetSuggestedQuestions,
     },
     answers: {
@@ -1676,6 +1679,34 @@ describe('CioPia Component', () => {
   });
 
   describe('A/B control group', () => {
+    it('renders the placeholder when the service reports disable_pia', () => {
+      mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+
+      const { getByTestId, queryByTestId } = render(<CioPia {...mockProps} itemName='Test Item' />);
+
+      expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+      expect(queryByTestId('cio-pia-container')).not.toBeInTheDocument();
+    });
+
+    it('renders the placeholder instead of the modal trigger when the service reports disable_pia', () => {
+      mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+
+      const { getByTestId, queryByRole } = render(
+        <CioPia {...mockProps} itemName='Test Item' displayConfigs={{ type: 'modal' }} />,
+      );
+
+      expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+      expect(queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('renders the widget when the service does not report disable_pia', () => {
+      mockUseCioPia({ isPiaDisabled: false });
+
+      const { queryByTestId } = render(<CioPia {...mockProps} itemName='Test Item' />);
+
+      expect(queryByTestId('cio-pia-control-placeholder')).not.toBeInTheDocument();
+    });
+
     it('renders the placeholder instead of the widget', () => {
       const { getByTestId, queryByTestId } = render(
         <CioPia

@@ -15,6 +15,11 @@ export interface UseSuggestedQuestionsReturn {
   data: Array<Question>;
   isLoading: boolean;
   error: Error | null;
+  /**
+   * True when the service puts this shopper in the control group of a PIA on/off test
+   * (`features.disable_pia`). The question list is then empty and PIA should be hidden.
+   */
+  isPiaDisabled: boolean;
   getSuggestedQuestions: () => void;
 }
 
@@ -27,6 +32,7 @@ export default function useSuggestedQuestions({
   const [questions, setQuestions] = useState<Array<Question>>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
+  const [isPiaDisabled, setIsPiaDisabled] = useState<boolean>(false);
   const serializedParameters = useMemo(() => JSON.stringify(parameters), [parameters]);
 
   // The client is how the question is asked, not part of the question: a host that
@@ -55,6 +61,7 @@ export default function useSuggestedQuestions({
       })
       .then((response) => {
         setQuestions((response.follow_up_refinement?.options ?? []).map((value) => ({ value })));
+        setIsPiaDisabled(response.features?.disable_pia === true);
         setError(null);
       })
       .catch((err) => {
@@ -75,6 +82,7 @@ export default function useSuggestedQuestions({
     data: questions,
     isLoading,
     error,
+    isPiaDisabled,
     getSuggestedQuestions: fetchResult,
   };
 }
