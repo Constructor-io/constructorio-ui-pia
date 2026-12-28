@@ -30,7 +30,8 @@ export default function useSuggestedQuestions({
   parameters,
 }: UseSuggestedQuestionsProps): UseSuggestedQuestionsReturn {
   const [questions, setQuestions] = useState<Array<Question>>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  // A client means the request starts on mount, so the first render is already loading.
+  const [isLoading, setIsLoading] = useState<boolean>(!!cioClient);
   const [error, setError] = useState<Error | null>(null);
   const [isPiaDisabled, setIsPiaDisabled] = useState<boolean>(false);
   const serializedParameters = useMemo(() => JSON.stringify(parameters), [parameters]);

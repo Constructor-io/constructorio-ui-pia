@@ -142,7 +142,12 @@ export default function CioPiaQna(props: CioPiaProps) {
     questions: displayedQuestions,
     viewThreshold: trackingConfigs?.viewThreshold,
   });
-  const { containerRef: callbackContainerRef } = useViewportCallbacks({ callbacks, context });
+  // `onView` waits for the zero state, which may put this shopper in the control group.
+  const { containerRef: callbackContainerRef } = useViewportCallbacks({
+    callbacks,
+    context,
+    ready: !pia.suggestedQuestions.isLoading,
+  });
 
   const containerRef = useCallback(
     (node: HTMLDivElement | null) => {

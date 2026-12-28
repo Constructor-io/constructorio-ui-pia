@@ -4,6 +4,11 @@ import { Callbacks, PiaCallbackContext } from '../types';
 export interface UseViewportCallbacksProps {
   callbacks?: Callbacks;
   context: PiaCallbackContext;
+  /**
+   * Whether `onView` may fire. While false, the container's visibility is still observed, and
+   * `onView` fires as soon as this turns true if the container is in view by then.
+   */
+  ready?: boolean;
 }
 
 export interface UseViewportCallbacksReturn {
@@ -13,11 +18,14 @@ export interface UseViewportCallbacksReturn {
 export default function useViewportCallbacks({
   callbacks,
   context,
+  ready = true,
 }: UseViewportCallbacksProps): UseViewportCallbacksReturn {
   const callbacksRef = useRef(callbacks);
   const contextRef = useRef(context);
   const hasBeenVisibleRef = useRef(false);
   const hasFiredOutOfViewRef = useRef(false);
+  const isIntersectingRef = useRef(false);
+  const readyRef = useRef(ready);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
@@ -27,6 +35,14 @@ export default function useViewportCallbacks({
   useEffect(() => {
     contextRef.current = context;
   }, [context]);
+
+  useEffect(() => {
+    readyRef.current = ready;
+    if (ready && isIntersectingRef.current && !hasBeenVisibleRef.current) {
+      hasBeenVisibleRef.current = true;
+      callbacksRef.current?.onView?.(contextRef.current);
+    }
+  }, [ready]);
 
   useEffect(() => {
     return () => {
@@ -39,6 +55,7 @@ export default function useViewportCallbacks({
       observerRef.current.disconnect();
       observerRef.current = null;
     }
+    isIntersectingRef.current = false;
 
     if (!node) return;
 
@@ -47,7 +64,9 @@ export default function useViewportCallbacks({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
+        isIntersectingRef.current = entry.isIntersecting;
         if (entry.isIntersecting && !hasBeenVisibleRef.current) {
+          if (!readyRef.current) return;
           hasBeenVisibleRef.current = true;
           callbacksRef.current?.onView?.(contextRef.current);
         } else if (

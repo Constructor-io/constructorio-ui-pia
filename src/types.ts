@@ -86,6 +86,8 @@ export type CioPiaAbTest = {
    *
    * For a PIA on/off test that Constructor runs, leave `abTest` out: the service reports the arm
    * (`features.disable_pia`) and the widget renders the same placeholder for control shoppers.
+   * Until the suggested questions return, a control shopper briefly sees the loading widget;
+   * `onView` waits for them, so it never fires for a control shopper.
    */
   isControl: boolean;
 };

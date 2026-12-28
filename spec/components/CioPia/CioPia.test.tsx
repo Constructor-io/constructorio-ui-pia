@@ -1699,6 +1699,57 @@ describe('CioPia Component', () => {
       expect(queryByRole('button')).not.toBeInTheDocument();
     });
 
+    describe('onView', () => {
+      let observerCallbacks: ((entries: Partial<IntersectionObserverEntry>[]) => void)[];
+      const originalObserver = global.IntersectionObserver;
+
+      beforeEach(() => {
+        observerCallbacks = [];
+        global.IntersectionObserver = jest.fn((callback) => {
+          observerCallbacks.push(callback);
+          return { observe: jest.fn(), unobserve: jest.fn(), disconnect: jest.fn() };
+        }) as unknown as typeof IntersectionObserver;
+      });
+
+      afterEach(() => {
+        global.IntersectionObserver = originalObserver;
+      });
+
+      const scrollIntoView = () =>
+        act(() => observerCallbacks.forEach((callback) => callback([{ isIntersecting: true }])));
+
+      it('never fires for a control shopper seen while the zero state loads', () => {
+        const onView = jest.fn();
+        mockUseCioPia({ questionsData: [], questionIsLoading: true });
+        const { rerender, getByTestId } = render(
+          <CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />,
+        );
+
+        scrollIntoView();
+        mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+        rerender(<CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />);
+
+        expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+        expect(onView).not.toHaveBeenCalled();
+      });
+
+      it('fires once the zero state loads for a test shopper already in view', () => {
+        const onView = jest.fn();
+        mockUseCioPia({ questionsData: [], questionIsLoading: true });
+        const { rerender } = render(
+          <CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />,
+        );
+
+        scrollIntoView();
+        expect(onView).not.toHaveBeenCalled();
+
+        mockUseCioPia();
+        rerender(<CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />);
+
+        expect(onView).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('renders the widget when the service does not report disable_pia', () => {
       mockUseCioPia({ isPiaDisabled: false });
 
