@@ -68,6 +68,54 @@ describe('Testing Hook: useSuggestedQuestions', () => {
     });
   });
 
+  it('reports isPiaDisabled from the features.disable_pia the service returns', async () => {
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce({
+      ...zeroState([]),
+      features: { disable_pia: true },
+    });
+
+    const { result } = renderHook(() =>
+      useSuggestedQuestions({
+        itemId: testItemId,
+        cioClient: mockClient,
+      }),
+    );
+
+    expect(result.current.isPiaDisabled).toBe(false);
+
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    expect(result.current.isPiaDisabled).toBe(true);
+    expect(result.current.data).toEqual([]);
+  });
+
+  it.each([
+    ['disable_pia is false', { features: { disable_pia: false } }],
+    ['features is absent', {}],
+  ])('leaves isPiaDisabled false when %s', async (_label, extra) => {
+    mockClient.agent.getQnaZeroStateInsights.mockResolvedValueOnce({ ...testZeroState, ...extra });
+
+    const { result } = renderHook(() =>
+      useSuggestedQuestions({
+        itemId: testItemId,
+        cioClient: mockClient,
+      }),
+    );
+
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    expect(result.current.isPiaDisabled).toBe(false);
+    expect(result.current.data).toEqual(testQuestions);
+  });
+
   it('handles errors when fetching questions fails', async () => {
     const mockError = new Error('Mock error');
     mockClient.agent.getQnaZeroStateInsights.mockRejectedValueOnce(mockError);

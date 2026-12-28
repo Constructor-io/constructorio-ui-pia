@@ -20,6 +20,7 @@ import PiaModal from '../PiaConversation/PiaModal';
 import PiaConversation from '../PiaConversation/PiaConversation';
 import StatusRegion, { answerStatusMessage } from '../StatusRegion/StatusRegion';
 import CheckoutTriggerBar from './CheckoutTriggerBar';
+import CioPiaControl from '../CioPiaControl/CioPiaControl';
 import type { CioPiaProps } from './types';
 
 /** The question-and-answer experience: `mode: 'default'`, `mode: 'conversation'`, and the modal. */
@@ -141,7 +142,12 @@ export default function CioPiaQna(props: CioPiaProps) {
     questions: displayedQuestions,
     viewThreshold: trackingConfigs?.viewThreshold,
   });
-  const { containerRef: callbackContainerRef } = useViewportCallbacks({ callbacks, context });
+  // `onView` waits for the zero state, which may put this shopper in the control group.
+  const { containerRef: callbackContainerRef } = useViewportCallbacks({
+    callbacks,
+    context,
+    ready: !pia.suggestedQuestions.isLoading,
+  });
 
   const containerRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -208,6 +214,12 @@ export default function CioPiaQna(props: CioPiaProps) {
     onInputFocus: handleInputFocus,
     priceCurrency,
   };
+
+  // After every hook: the zero state from useCioPia put this shopper in the PIA on/off control
+  // group, so CioPiaControl takes over rendering and the view event.
+  if (pia.suggestedQuestions.isPiaDisabled) {
+    return <CioPiaControl {...props} />;
+  }
 
   if (type === 'modal') {
     return (

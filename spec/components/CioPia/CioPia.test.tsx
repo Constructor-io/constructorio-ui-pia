@@ -118,6 +118,7 @@ function mockUseCioPia({
   answerIsLoading = false,
   questionsError = null,
   answerError = null,
+  isPiaDisabled = false,
 }: {
   questionsData?: { value: string }[];
   answerData?: GetAnswerResultsResponse | null;
@@ -126,6 +127,7 @@ function mockUseCioPia({
   answerIsLoading?: boolean;
   questionsError?: Error | null;
   answerError?: Error | null;
+  isPiaDisabled?: boolean;
 } = {}) {
   mockUseCioPiaHook.mockImplementation(() => ({
     threadId: mockGeneratedThreadId,
@@ -133,6 +135,7 @@ function mockUseCioPia({
       data: questionsData,
       isLoading: questionIsLoading,
       error: questionsError,
+      isPiaDisabled,
       getSuggestedQuestions: mockGetSuggestedQuestions,
     },
     answers: {
@@ -1676,6 +1679,96 @@ describe('CioPia Component', () => {
   });
 
   describe('A/B control group', () => {
+    it('renders the placeholder when the service reports disable_pia', () => {
+      mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+
+      const { getByTestId, queryByTestId } = render(<CioPia {...mockProps} itemName='Test Item' />);
+
+      expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+      expect(queryByTestId('cio-pia-container')).not.toBeInTheDocument();
+    });
+
+    it('renders the placeholder instead of the modal trigger when the service reports disable_pia', () => {
+      mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+
+      const { getByTestId, queryByRole } = render(
+        <CioPia {...mockProps} itemName='Test Item' displayConfigs={{ type: 'modal' }} />,
+      );
+
+      expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+      expect(queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    describe('onView', () => {
+      let observerCallbacks: ((entries: Partial<IntersectionObserverEntry>[]) => void)[];
+      const originalObserver = global.IntersectionObserver;
+
+      beforeEach(() => {
+        observerCallbacks = [];
+        global.IntersectionObserver = jest.fn((callback) => {
+          observerCallbacks.push(callback);
+          return { observe: jest.fn(), unobserve: jest.fn(), disconnect: jest.fn() };
+        }) as unknown as typeof IntersectionObserver;
+      });
+
+      afterEach(() => {
+        global.IntersectionObserver = originalObserver;
+      });
+
+      const scrollIntoView = () =>
+        act(() => observerCallbacks.forEach((callback) => callback([{ isIntersecting: true }])));
+
+      it('never fires for a control shopper seen while the zero state loads', () => {
+        const onView = jest.fn();
+        mockUseCioPia({ questionsData: [], questionIsLoading: true });
+        const { rerender, getByTestId } = render(
+          <CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />,
+        );
+
+        scrollIntoView();
+        mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+        rerender(<CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />);
+
+        expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+        expect(onView).not.toHaveBeenCalled();
+      });
+
+      it('fires once the zero state loads for a test shopper already in view', () => {
+        const onView = jest.fn();
+        mockUseCioPia({ questionsData: [], questionIsLoading: true });
+        const { rerender } = render(
+          <CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />,
+        );
+
+        scrollIntoView();
+        expect(onView).not.toHaveBeenCalled();
+
+        mockUseCioPia();
+        rerender(<CioPia {...mockProps} itemName='Test Item' callbacks={{ onView }} />);
+
+        expect(onView).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('renders the placeholder in conversation mode when the service reports disable_pia', () => {
+      mockUseCioPia({ questionsData: [], isPiaDisabled: true });
+
+      const { getByTestId, queryByTestId } = render(
+        <CioPia {...mockProps} itemName='Test Item' displayConfigs={{ mode: 'conversation' }} />,
+      );
+
+      expect(getByTestId('cio-pia-control-placeholder')).toBeInTheDocument();
+      expect(queryByTestId('cio-pia-container')).not.toBeInTheDocument();
+    });
+
+    it('renders the widget when the service does not report disable_pia', () => {
+      mockUseCioPia({ isPiaDisabled: false });
+
+      const { queryByTestId } = render(<CioPia {...mockProps} itemName='Test Item' />);
+
+      expect(queryByTestId('cio-pia-control-placeholder')).not.toBeInTheDocument();
+    });
+
     it('renders the placeholder instead of the widget', () => {
       const { getByTestId, queryByTestId } = render(
         <CioPia

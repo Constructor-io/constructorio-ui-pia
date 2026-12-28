@@ -67,6 +67,14 @@ describe('Testing Component: CioPiaControl', () => {
     );
   });
 
+  it('hands the control arm the host userId, so its view event carries ui', () => {
+    render(<CioPiaControl {...testProps} userId='shopper-123' />);
+
+    expect(mockUsePiaClient).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'shopper-123' }),
+    );
+  });
+
   it('hands the control arm its test cells, so the event identifies the group', () => {
     render(
       <CioPiaControl

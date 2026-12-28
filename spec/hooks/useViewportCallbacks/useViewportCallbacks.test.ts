@@ -35,6 +35,61 @@ describe('Testing Hook: useViewportCallbacks', () => {
     return { result, mockElement };
   }
 
+  describe('ready', () => {
+    function renderWithReady(onView: jest.Mock, onOutOfView: jest.Mock = jest.fn()) {
+      const { result, rerender } = renderHook(
+        ({ ready }: { ready: boolean }) =>
+          useViewportCallbacks({ callbacks: { onView, onOutOfView }, context: mockContext, ready }),
+        { initialProps: { ready: false } },
+      );
+      act(() => {
+        result.current.containerRef(document.createElement('div'));
+      });
+      return { result, rerender };
+    }
+
+    it('holds onView while not ready and fires it once ready if still in view', () => {
+      const onView = jest.fn();
+      const { rerender } = renderWithReady(onView);
+
+      act(() => observeCallback([{ isIntersecting: true }]));
+      expect(onView).not.toHaveBeenCalled();
+
+      rerender({ ready: true });
+      expect(onView).toHaveBeenCalledTimes(1);
+      expect(onView).toHaveBeenCalledWith(mockContext);
+
+      rerender({ ready: true });
+      expect(onView).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not fire onView or onOutOfView when the container left view before ready', () => {
+      const onView = jest.fn();
+      const onOutOfView = jest.fn();
+      const { rerender } = renderWithReady(onView, onOutOfView);
+
+      act(() => observeCallback([{ isIntersecting: true }]));
+      act(() => observeCallback([{ isIntersecting: false }]));
+      rerender({ ready: true });
+
+      expect(onView).not.toHaveBeenCalled();
+      expect(onOutOfView).not.toHaveBeenCalled();
+    });
+
+    it('does not fire onView when the container is detached before ready', () => {
+      const onView = jest.fn();
+      const { result, rerender } = renderWithReady(onView);
+
+      act(() => observeCallback([{ isIntersecting: true }]));
+      act(() => {
+        result.current.containerRef(null);
+      });
+      rerender({ ready: true });
+
+      expect(onView).not.toHaveBeenCalled();
+    });
+  });
+
   it('returns a containerRef callback', () => {
     const { result } = renderHook(() =>
       useViewportCallbacks({ callbacks: {}, context: mockContext }),

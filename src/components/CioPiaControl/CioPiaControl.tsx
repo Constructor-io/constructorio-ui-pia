@@ -23,6 +23,7 @@ export default function CioPiaControl(props: CioPiaProps) {
     cioClientOptions,
     abTest,
     trackingConfigs,
+    userId,
   } = props;
 
   const { cioClient: client, threadId: resolvedThreadId } = usePiaClient({
@@ -31,6 +32,7 @@ export default function CioPiaControl(props: CioPiaProps) {
     cioClient,
     cioClientOptions,
     testCells: abTest?.testCells,
+    userId,
   });
 
   const tracking = useTracking({
